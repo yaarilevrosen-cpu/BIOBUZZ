@@ -23,10 +23,11 @@ ok(r.n===before.n+1&&r.B&&r.B.id==="real"&&r.B.real===true,'״הרובוט הא�
 ok(r.B.drive==="mecanum"&&r.B.intake==="mecanum"&&r.B.shoot==="hood"&&r.B.xfer==="belt"&&r.B.pollen===true&&r.B.cap===3&&r.B.sides===1,
   'הבנייה מהקובץ: מכאנום, איסוף מכאנום, הוד, רצועה, רק פולן, 3 כדורים ('+JSON.stringify([r.B.drive,r.B.intake,r.B.shoot,r.B.xfer,r.B.pollen,r.B.cap])+')');
 ok(near(r.B.l,16.54)&&near(r.B.w,14.96),'המידות בלי רמפת סוף המשחק: '+r.B.w+'×'+r.B.l+' (מצופה 14.96×16.54)');
-ok(near(r.shift[0],-20,0.5)&&near(r.shift[1],0,0.5),'המודל מוזז למרכז התיבה ('+r.shift.map(v=>v.toFixed(1))+')');
+/* v84: עם גלגלי הנעה בקובץ ראשית הגוף היא מרכז הגלגלים (x=10), לא מרכז התיבה (x=20) — הרובוט מסתובב סביבו, והתיבה זזה ב־boxOff */
+ok(near(r.shift[0],-10,0.5)&&near(r.shift[1],0,0.5),'המודל מוזז למרכז הגלגלים ('+r.shift.map(v=>v.toFixed(1))+')');
 ok(r.legal,'הבנייה חוקית (מנועים, סרוו, גודל)');
 ok(r.over.wheelD===100,'גלגל הירי — הגליל הכי גדול שמסתובב בירי, בלי הגלגלת ('+r.over.wheelD+')');
-ok(r.over.camPitch===50&&near(r.over.camH,10,0.01)&&near(r.over.camFwd,2.83,0.01)&&near(r.over.camSide,1.18,0.01),
+ok(r.over.camPitch===50&&near(r.over.camH,10,0.01)&&near(r.over.camFwd,3.23,0.01)&&near(r.over.camSide,1.18,0.01),
   'המצלמה מהחלק במערכת המצלמה (בלי העריסה): 50° מעלה, גובה, קדימה וצד ('+[r.over.camPitch,r.over.camH,r.over.camFwd,r.over.camSide]+')');
 ok(near(r.over.intakeH,3.54,0.01),'גובה האיסוף מהצירים שמסתובבים ('+r.over.intakeH+')');
 ok(r.over.angle===66&&near(r.over.muzzle,12.01,0.01)&&r.over.ratio===1,'מהבלוק sim: זווית, גובה הלוע ותמסורת הירי');

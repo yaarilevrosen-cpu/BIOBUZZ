@@ -3635,7 +3635,7 @@ const SPEC=[
  {g:"pChas", k:"driveGR", t:"תמסורת חיצונית מנוע→גלגל", u:":1", v:1, s:0.05, lo:0.2, hi:6, ed:1, act:"chas"},
  {g:"pChas", k:"muWheel", t:"מקדם אחיזה של הגלגל במרצפת", u:"", v:0.85, s:0.01, lo:0.35, hi:1.2, ed:1, act:"chas"},
  {g:"pChas", k:"strafeEff",t:"נצילות סטרייף במקנום", u:"0–1", v:0.78, s:0.01, lo:0.3, hi:1, ed:1, act:"chas"},
- {g:"pChas", k:"battV",   t:"מתח סוללה בלי עומס", u:"וולט",  v:12.6, s:0.1, lo:10, hi:13.6, ed:1, act:"chas"},
+ {g:"pChas", k:"battV",   t:"מתח סוללה בלי עומס", u:"וולט",  v:12.6, s:0.1, lo:10, hi:14.5, ed:1, act:"chas"},
  {g:"pChas", k:"battR",   t:"התנגדות פנימית של הסוללה", u:"אוהם", v:0.045, s:0.005, lo:0, hi:0.3, ed:1, act:"chas"},
  {g:"pChas", k:"drivekP", t:"מקדם בקרת מהירות בגלגל", u:"", v:2.5, s:0.1, lo:0, hi:10, ed:1, act:"chas"},
  // ───── זירה: הכול נמדד מהמודל הרשמי. מוצג, לא נערך ─────
@@ -3699,7 +3699,9 @@ const SPEC=[
 ];
 
 /* קטלוג מנועים — מהירות חופשית, מומנט עצירה וזרם עצירה במתח 12 וולט.
-   ערכים מדפי היצרן, מעוגלים. כל שדה נשאר ניתן לעריכה ידנית אחרי הבחירה. */
+   ערכים מדפי היצרן, מעוגלים. כל שדה נשאר ניתן לעריכה ידנית אחרי הבחירה.
+   v84: מומנטי גובילדה כאן גבוהים בערך ב־30% מהמפרט (GB5203 למטה). הם נשארים כי הבנייות המובנות, הירי בתנועה
+   והדחיפה בבלימה כוילו עליהם (v74 U2, v76, v72 R3). הרובוט האמיתי לוקח את הערכים מהקובץ שלו או מ־GB5203, ו־compDriveFix לא נוגע בו */
 const MOTORS={
  gb6000:{n:"goBILDA 6000 · בלי ממסרה", rpm:6000, nm:0.1912, a:9.2},
  gb1620:{n:"goBILDA 1620 · 3.7:1",  rpm:1620, nm:0.66,  a:9.2},
@@ -3716,6 +3718,9 @@ const MOTORS={
  nev40 :{n:"AndyMark NeveRest 40",  rpm:160,  nm:2.47,  a:11.5},
  nev60 :{n:"AndyMark NeveRest 60",  rpm:105,  nm:3.73,  a:11.5}
 };
+/* v84: גובילדה 5203 לפי דף היצרן — מומנט עצירה בק״ג·ס״מ כפול 0.0981, זרם עצירה 9.2 ובלי עומס 0.25 אמפר (DRV_I0):
+   6000=1.47, 1620=5.4, 1150=7.9, 435=18.7, 312=24.3, 223=38.0, 117=68.4, 84=93.6, 60=133.2 ק״ג·ס״מ */
+const GB5203={6000:0.144,1620:0.530,1150:0.775,435:1.834,312:2.383,223:3.727,117:6.708,84:9.179,60:13.062};
 /* 1.13: בתחרות מנוע ההנעה הוא מנוע אמיתי מהקטלוג (סל״ד, מומנט וזרם עצירה יחד), ותקרת המהירות בתוכנה
    לא עוברת 2.5 מ׳/ש׳ — בערך השלדה המהירה ביותר שקבוצות FTC נוהגות בה. במצב פתוח — הכול חופשי. */
 const COMP_VMAX=2.5;
@@ -3726,6 +3731,7 @@ function compMotorOf(rpm,nm,a){
 const _cdf=[NaN,NaN,NaN,NaN];
 function compDriveFix(){
   if(realmOpen()) return false;
+  if(drvReal()) return false;   /* v84: הרובוט האמיתי — המנוע ותקרת המהירות מהקובץ שלו, לא מהקטלוג */
   if(_cdf[0]===P.driveRpm&&_cdf[1]===P.driveNm&&_cdf[2]===P.driveAmp&&_cdf[3]===P.speed) return false;
   let ch=false;
   if(!compMotorOf(P.driveRpm,P.driveNm,P.driveAmp)){
@@ -3880,7 +3886,9 @@ function applyRealm(opts){
     if(sl) sl.disabled=lk;
     /* נעילה מחזירה לערך התחרותי — אחרת אפשר היה להשאיר מאחור מקדם גרר
        שהופך את הכדור לנוצה ולחזור ל״תחרות״ עם שקר בתוך המודל. */
-    if(lk&&Math.abs((P[sp.k]||0)-sp.v)>1e-9){ setP(sp.k,sp.v); if(sp.act) acts[sp.act]=1; }
+    /* v84: מה שנמדד ברובוט האמיתי ונמצא בקובץ שלו (סוללה, אחיזה, נצילות סטרייף) הוא ערך אמיתי — לא חוזר לברירת המחדל */
+    const realK=sp.rm==="cal"&&drvReal()&&REAL.over&&(sp.k in REAL.over);
+    if(lk&&!realK&&Math.abs((P[sp.k]||0)-sp.v)>1e-9){ setP(sp.k,sp.v); if(sp.act) acts[sp.act]=1; }
     /* 1.13: בתחרות המנוע נבחר מהקטלוג — שלושת השדות נעולים (בלי לאפס לערך ברירת המחדל) */
     if(sp.k==="driveRpm"||sp.k==="driveNm"||sp.k==="driveAmp"){ row.classList.toggle("lockrow",!open); if(ip) ip.disabled=!open; if(sl) sl.disabled=!open; }
     if(sp.k==="speed"&&sl){ sl.max=open?sp.hi:COMP_VMAX; if(ip) ip.max=open?sp.hi:COMP_VMAX; }
@@ -4630,7 +4638,9 @@ function rebuildRobot(){
   const H=realColH()||15;   /* v83: ברובוט האמיתי — מהקובץ, מתחת ללוע (קודם 15″ קבועים והכדור פגע ברובוט של עצמו) */
   /* 1.12.4: המסה מהפרמטר (קודם 12.5 קבוע — רובוט קל האיץ לאט מדי), ומידות לא אפסיות */
   botBody=new CANNON.Body({mass:botMassKg(),material:matBot});
-  botBody.addShape(new CANNON.Box(new CANNON.Vec3(M(Math.max(4,+P.botW||18)/2),M(H/2),M(Math.max(4,+P.botL||18)/2))),new CANNON.Vec3(0,M(H/2+0.7),0));
+  /* v84: ברובוט האמיתי הגוף יושב על מרכז הגלגלים, והתיבה זזה כדי לכסות את הרובוט עצמו (REAL.boxOff, מ״מ: x קדימה, z ימינה) */
+  const bo=drvReal()&&REAL.boxOff?REAL.boxOff:[0,0];
+  botBody.addShape(new CANNON.Box(new CANNON.Vec3(M(Math.max(4,+P.botW||18)/2),M(H/2),M(Math.max(4,+P.botL||18)/2))),new CANNON.Vec3(-bo[1]/1000,M(H/2+0.7),bo[0]/1000));
   botBody.fixedRotation=true; botBody.linearDamping=.02; botBody.allowSleep=false;
   botBody.updateMassProperties(); world.addBody(botBody);
 
@@ -4864,38 +4874,77 @@ function homeRobot(){
   botBody.angularVelocity.set(0,0,0);
 }
 
+/* ── v84: מודל ההנעה המשותף — driveStep, refreshChassis ושני המודלים החד־ממדיים של הכיול (calDrive1D, calTurn1D) ── */
+const DRV_I0=0.25;   /* זרם בלי עומס לכל מנוע הנעה, אמפר (גובילדה 5203 ב־12 וולט) */
+const DRV_ETA=0.85;  /* נצילות השלדה: הפסד צמיגי (מיסבים, גלילי המקנום, רצועות) של (1−η)·Fstall·v/vFree לגלגל.
+                        מוריד את המהירות המרבית לבערך 0.91·k·vFree, ולא נוגע בכוח הדחיפה מעמידה */
+/* הרובוט האמיתי של הקבוצה (בנייה real) — חלק מהתיקונים חלים רק עליו, כדי לא לשנות את הבנייות המובנות */
+function drvReal(){ try{ return !!(BLD&&!BLD.remote&&REAL&&REAL.B&&bldMe().real); }catch(e){ return false; } }
+/* מקנום ו־X: הגלילים ב־45°, ולכן מכל גלגל נשאר בכל כיוון רק μN/√2.
+   רק ברובוט האמיתי: הבנייות המובנות (והבדיקות של הדחיפה בבלימה, v72 R3) כוילו על μN המלא */
+function drvRoller(){ if(!drvReal()) return false; const d=bldMe().drive; return d==="mecanum"||d==="xdrive"; }
+/* תקציב הבלימה בתת־הצעדים (brakeSub), מ׳/ש׳²: גבול האחיזה ברובוט האמיתי; בבנייות המובנות — כמו קודם (0.9 מהתאוצה, לפחות 4),
+   כדי שרובוט עומד בבלימה ימשיך לעמוד בדחיפה כמו שכויל */
+function drvTrac(){ return drvReal()?P.muWheel*G*(drvRoller()?Math.SQRT1_2:1):Math.max(4,(CH.aMax||8)*0.9); }
+/* תקציב הבלם בתת־הצעדים לפריים הזה: ברובוט האמיתי — מה שנשאר מגבול האחיזה אחרי מה שהמנועים כבר בלמו (סך הכול ≤ האחיזה).
+   בבנייות המובנות כמו קודם — v72 R3 (רובוט של 20 ק״ג בבלימה לא זז מדחיפה של בוט) כויל על הבלם המלא בנוסף לבקר */
+function drvBrakeBud(){ return drvReal()?Math.max(0,drvTrac()-(CH.brkA||0)):drvTrac(); }
+function drvGeo(){
+  const r=P.driveWD/2000, n=Math.max(1,P.nDrive), m=botMassKg();
+  const wFree=P.driveRpm*2*Math.PI/60/P.driveGR, vFree=Math.max(1e-6,wFree*r);   // רד״ש בגלגל, מהירות חופשית של פני הגלגל
+  const Tw=P.driveNm*P.driveGR, Fstall=Tw/r;                                       // מומנט וכוח עצירה בגלגל
+  const rk=drvRoller()?Math.SQRT1_2:1, grip=P.muWheel*m*G/n*rk;                    // גבול אחיזה לגלגל
+  /* זרועות הסיבוב: מרכזי הגלגלים מהקובץ ברובוט האמיתי, חצי המידות בשאר */
+  const W=drvReal()&&REAL.wheel?REAL.wheel:null, lx=W?W.lx:M(P.botW/2), ly=W?W.ly:M(P.botL/2);
+  const Iz=Math.max(1e-4,m*(M(P.botW)*M(P.botW)+M(P.botL)*M(P.botL))/12);
+  /* ההפסדים והזרם בלי עומס — ברובוט האמיתי. בבנייות המובנות כמו קודם: הירי בתנועה (צניחת המתח) והדחיפה כוילו על זה */
+  const real=drvReal();
+  return {r,n,m,wFree,vFree,Tw,Fstall,rk,grip,lx,ly,L:lx+ly,Iz,real,eta:real?DRV_ETA:1,i0:real?DRV_I0:0};
+}
+/* כוח של גלגל אחד בכיוון הנסיעה שלו. act = מהירות פני הגלגל, k = מתח האוטובוס/12.
+   duty=null — אפס הספק במצב BRAKE של גובילדה: המנוע מקוצר וכוח־הנגד הוא −Fstall·v/vFree, בלי זרם מהסוללה */
+function drvWheel(duty,act,k,D){
+  let Fm;
+  if(duty==null) Fm=-D.Fstall*act/D.vFree;
+  else { Fm=D.Fstall*(k*duty-act/D.vFree); Fm=Math.max(-D.Fstall*k,Math.min(D.Fstall*k,Fm)); }   // עקומת מומנט-מהירות
+  const loss=(1-D.eta)*D.Fstall*act/D.vFree;
+  let F=Fm-loss, slip=false;
+  if(Math.abs(F)>D.grip){ F=Math.sign(F)*D.grip; slip=true; }
+  /* הזרם לפי המומנט שהמנוע נותן (בגלגל + ההפסד), חלקי Fstall — הזרם תלוי במומנט ולא במתח */
+  const amp=duty==null?0:(Math.abs(duty)>0.01||Math.abs(act)>0.01?D.i0:0)+P.driveAmp*Math.abs(F+loss)/Math.max(1e-6,D.Fstall*(D.real?1:k));
+  return {F,amp,slip};
+}
+/* מהירות מרבית בקו ישר: F=0 בעקומה עם ההפסד → v=k·vFree/(2−η), עם צניחת המתח מהזרם באותה מהירות */
+function drvTop(D){ let k=P.battV/12, v=0;
+  for(let i=0;i<3;i++){ v=k*D.vFree/(2-D.eta); const a=D.n*drvWheel(1,v,k,D).amp; k=Math.max(6,P.battV-a*P.battR)/12; }
+  return k*D.vFree/(2-D.eta); }
 /* ══════ שלדה — דינמיקה אמיתית ══════
    כל גלגל מקבל מומנט מעקומת המנוע במתח הרגעי, מוגבל באחיזה של הצמיג,
    והשלדה מואצת לפי המסה ומומנט ההתמד. המהירות והתאוצה הן תוצאה, לא פרמטר. */
-const CH={vBus:12.6, amp:0, yawDeg:0, wheelV:[0,0,0,0], duty:[0,0,0,0], slip:false,
+const CH={vBus:12.6, amp:0, yawDeg:0, wheelV:[0,0,0,0], duty:[0,0,0,0], slip:false, brkA:0,
           vMaxFwd:0, vMaxSide:0, aMax:0, tCross:0, wMaxDeg:0};
 function refreshChassis(){
-  const r=P.driveWD/2000;                                   // רדיוס גלגל, מטר
-  const wFree=P.driveRpm*2*Math.PI/60/P.driveGR;            // רד״ש בגלגל
-  const vFree=wFree*r;
-  const Tw=P.driveNm*P.driveGR;                             // מומנט בגלגל, עצירה
-  const Fw=Tw/r;                                            // כוח לגלגל
   syncBotMass();
-  const n=P.nDrive, m=botMassKg();
-  const grip=P.muWheel*m*G/n;                               // גבול אחיזה לגלגל
+  const D=drvGeo(), r=D.r, wFree=D.wFree, vFree=D.vFree, Tw=D.Tw, Fw=D.Fstall, n=D.n, m=D.m;
+  const grip=D.grip;                                        // גבול אחיזה לגלגל (מקנום: μN/√2)
   const Feff=Math.min(Fw,grip);
   const aMax=Feff*n/m;
   const Ist=P.driveAmp*n;
   const sag=P.battV-Ist*P.battR;
-  const vMax=vFree*Math.min(1,P.speed/Math.max(1e-6,vFree));
-  const vTop=Math.min(vFree,P.speed);
+  const vPhys=drvTop(D), se=Math.max(0.05,P.strafeEff||1);  // v84: עם ההפסד וצניחת המתח
+  const vTop=Math.min(vPhys,P.speed);
   // זמן חצייה של 12 רגל: האצה ואז מהירות קבועה
   const d=144*IN, tA=vTop/Math.max(1e-6,aMax), dA=0.5*aMax*tA*tA;
   const tCross=dA>=d?Math.sqrt(2*d/aMax):tA+(d-dA)/vTop;
-  const lx=M(P.botW/2), ly=M(P.botL/2), Iz=m*(M(P.botW)*M(P.botW)+M(P.botL)*M(P.botL))/12;
-  const wMax=Math.min(P.turn*Math.PI/180, vFree/(lx+ly));
-  Object.assign(CH,{vMaxFwd:vFree, vMaxSide:vFree*P.strafeEff, aMax, tCross,
+  const Iz=D.Iz;
+  const wMax=Math.min(P.turn*Math.PI/180, vPhys/D.L);
+  Object.assign(CH,{vMaxFwd:vPhys, vMaxSide:vPhys*se, aMax, tCross,
                     wMaxDeg:wMax*180/Math.PI, Iz, r, wFree, Tw, Fw, grip, Feff, Ist, sag, n, m});
   const el=$("oChas");
   if(el) el.innerHTML=
-    row("מהירות מרבית קדימה",fmt(vFree,2)+" מ׳/ש׳"+(P.speed<vFree?" · חסום ל-"+fmt(P.speed,2):""),
-        P.speed<vFree?"":"hl")+
-    row("מהירות מרבית בסטרייף",fmt(vFree*P.strafeEff,2)+" מ׳/ש׳")+
+    row("מהירות מרבית קדימה",fmt(vPhys,2)+" מ׳/ש׳"+(P.speed<vPhys?" · חסום ל-"+fmt(P.speed,2):""),
+        P.speed<vPhys?"":"hl")+
+    row("מהירות מרבית בסטרייף",fmt(Math.min(vPhys*se,P.speed),2)+" מ׳/ש׳")+
     row("תאוצה מרבית",fmt(aMax,2)+" מ׳/ש׳²")+
     row("מה מגביל",Fw<grip?"מומנט המנוע":"אחיזת הגלגל",Fw<grip?"":"bad")+
     row("כוח דחיפה מרבי",fmt(Feff*n,1)+" ניוטון")+
@@ -4908,22 +4957,25 @@ function driveStep(dt,cmdF,cmdR,cmdT){
   if(!botBody) return;
   if(REALM!=="open"&&compDriveFix()) refreshChassis();   /* 1.13: ערך לא חוקי שהגיע מכל מקום (קובץ, פרופיל, setP) — מתוקן לפני הנסיעה */
   if(!bldStrafe()) cmdR=0;          /* v61: שלדת טנק / 6 גלגלים לא זזה הצידה */
-  const r=P.driveWD/2000, n=Math.max(1,P.nDrive), m=botMassKg();
+  const D=drvGeo(), n=D.n, m=D.m;
   if(botBody.mass!==m) syncBotMass();
-  const lx=M(P.botW/2), ly=M(P.botL/2), L=lx+ly;
-  const Iz=Math.max(1e-4,m*(M(P.botW)*M(P.botW)+M(P.botL)*M(P.botL))/12);
-  const wFree=P.driveRpm*2*Math.PI/60/P.driveGR;
-  const vFree=Math.max(1e-6,wFree*r);
-  const Tw=P.driveNm*P.driveGR, Fstall=Tw/r;
+  const L=D.L, Iz=D.Iz, vFree=D.vFree;
+  const se=Math.max(0.05,P.strafeEff||1);
   // מהירות הגוף בצירי הרובוט
   const f=botForward(), rg=new THREE.Vector3(-f.z,0,f.x);
   const vx=botBody.velocity.x, vz=botBody.velocity.z;
   const vF=vx*f.x+vz*f.z, vR=vx*rg.x+vz*rg.z, w=bot.yawRate||0;
   // פיקוד רצוי, בתוך תקרות התוכנה
   const tF=cmdF*P.speed, tR=cmdR*P.speed, tW=cmdT*(P.turn*Math.PI/180);
+  /* v84: בלי שום פקודה — המנועים לא נותנים פקודה. ברובוט האמיתי: אפס הספק במצב BRAKE (כמו הקוד של הקבוצה), לא בקר שנוסע לאחור
+     עד גבול האחיזה. בבנייות המובנות הבקר נשאר (הדחיפה בבלימה כוילה עליו) */
+  const real=drvReal(), idle=Math.abs(cmdF)<1e-4&&Math.abs(cmdR)<1e-4&&Math.abs(cmdT)<1e-4, brake=idle&&real;
   // קינמטיקה הפוכה של מקנום: [FL,FR,BL,BR]
   const kin=(a,b,c)=>[a+b+c*L, a-b-c*L, a-b+c*L, a+b-c*L];
-  const des=kin(tF,tR,tW), act=kin(vF,vR,w);
+  /* v84: ברובוט האמיתי — בסטרייף הגלגל מסתובב מהר יותר מהגוף (1/se), ולכן גם מהירות הסטרייף המרבית יורדת, לא רק הכוח.
+     בבנייות המובנות כמו קודם (הירי תוך סטרייף בבדיקות v74/v76 כויל על המהירות הזאת) */
+  const ws=real?1/se:1;
+  const des=kin(tF,tR*ws,tW), act=kin(vF,vR*ws,w);
   // מתח זמין אחרי צניחה — נפתר באיטרציה אחת
   let amp=0, F=[0,0,0,0];
   for(let pass=0;pass<2;pass++){
@@ -4931,14 +4983,12 @@ function driveStep(dt,cmdF,cmdR,cmdT){
     const k=vb/12;                                  // המנוע מתכווץ ליניארית עם המתח
     amp=0;
     for(let i=0;i<4;i++){
-      let duty=des[i]/(vFree*k)+P.drivekP*(des[i]-act[i])/Math.max(0.2,vFree);
-      duty=Math.max(-1,Math.min(1,duty));
-      let Fi=Fstall*k*(duty-act[i]/(vFree*k));      // עקומת מומנט-מהירות
-      Fi=Math.max(-Fstall*k,Math.min(Fstall*k,Fi));
-      const grip=P.muWheel*m*G/n;
-      if(Math.abs(Fi)>grip){ Fi=Math.sign(Fi)*grip; CH.slip=true; }
-      F[i]=Fi;
-      amp+=P.driveAmp*Math.abs(Fi)/Math.max(1e-6,Fstall*k);
+      let duty=null;
+      if(!brake){ duty=des[i]/(vFree*k)+P.drivekP*(des[i]-act[i])/Math.max(0.2,vFree);
+        duty=Math.max(-1,Math.min(1,duty)); }
+      const o=drvWheel(duty,act[i],k,D);
+      if(o.slip) CH.slip=true;
+      F[i]=o.F; amp+=o.amp;
     }
     amp*=n/4;
   }
@@ -4946,7 +4996,7 @@ function driveStep(dt,cmdF,cmdR,cmdT){
   CH.duty=des.map((d,i)=>+(d/vFree).toFixed(2)); CH.wheelV=act.map(v=>+v.toFixed(2));
   const scale=n/4;                                  // פחות מארבעה מנועים = פחות כוח
   let Ff=(F[0]+F[1]+F[2]+F[3])*scale;
-  let Fr=(F[0]-F[1]-F[2]+F[3])*scale*P.strafeEff;   // גלילי המקנום מפסידים בסטרייף
+  let Fr=(F[0]-F[1]-F[2]+F[3])*scale*se;            // גלילי המקנום מפסידים בסטרייף
   const Tq=(F[0]-F[1]+F[2]-F[3])*L*scale;
   /* ── פתרון חצי־מרומז ──
      אינטגרציית אוילר מפורשת עם בקר יחסי חזק מתקנת יתר על המידה בתוך צעד אחד:
@@ -4957,6 +5007,8 @@ function driveStep(dt,cmdF,cmdR,cmdT){
   const capF=(Fc,vCur,vTgt)=>{ const need=(vTgt-vCur)*m/Math.max(1e-4,dt);
     return (Fc*need>0&&Math.abs(Fc)>Math.abs(need))?need:Fc; };
   Ff=capF(Ff,vF,tF); Fr=capF(Fr,vR,tR);
+  /* v84: כמה בלימה המנועים כבר נתנו — הבלם שבתת־הצעדים (brakeSub) משלים רק עד גבול האחיזה, לא מוסיף עליו */
+  { const sp0=Math.hypot(vF,vR); CH.brkA=idle&&sp0>1e-6?Math.max(0,-(Ff*vF+Fr*vR)/sp0)/m:0; }   // רק מה שמאט את התנועה
   // כוח בצירי העולם
   botBody.force.x+=Ff*f.x+Fr*rg.x;
   botBody.force.z+=Ff*f.z+Fr*rg.z;
@@ -6334,16 +6386,14 @@ function calSolveRest(){
    כדי לפתור את המקדמים מזמן שנמדד בסטופר. הבדיקה v67_test משווה אותו לפיזיקה המלאה. */
 function calDrive1D(dIn,strafe,o){
   o=o||{}; const mu=o.mu!=null?o.mu:P.muWheel, se=o.se!=null?o.se:P.strafeEff, vCap=o.v!=null?o.v:P.speed;
-  const r=P.driveWD/2000, n=Math.max(1,P.nDrive), m=Math.max(0.5,P.botMass);
-  const vFree=Math.max(1e-6,P.driveRpm*2*Math.PI/60/P.driveGR*r), Fstall=P.driveNm*P.driveGR/r;
-  const grip=mu*m*G/n, d=M(dIn), dt=1/240;
+  const D=Object.assign({},drvGeo()), n=D.n, m=D.m, vFree=D.vFree;   /* v84: אותו מודל גלגל כמו driveStep (drvWheel) */
+  D.grip=mu*m*G/n*D.rk; const d=M(dIn), dt=1/240, ws=strafe&&drvReal()?1/Math.max(0.05,se):1;   // ברובוט האמיתי: בסטרייף הגלגל מהיר מהגוף פי 1/se (כמו driveStep)
   let v=0,x=0,t=0,amp=0,vTop=0;
   while(x<d&&t<20){
     let Fi=0;
-    for(let pass=0;pass<2;pass++){ const k=Math.max(6,P.battV-amp*P.battR)/12;
-      let duty=vCap/(vFree*k)+P.drivekP*(vCap-v)/Math.max(0.2,vFree); duty=Math.max(-1,Math.min(1,duty));
-      Fi=Fstall*k*(duty-v/(vFree*k)); Fi=Math.max(-Fstall*k,Math.min(Fstall*k,Fi)); if(Math.abs(Fi)>grip) Fi=Math.sign(Fi)*grip;
-      amp=n*P.driveAmp*Math.abs(Fi)/Math.max(1e-6,Fstall*k); }
+    for(let pass=0;pass<2;pass++){ const k=Math.max(6,P.battV-amp*P.battR)/12, des=vCap*ws, act=v*ws;
+      let duty=des/(vFree*k)+P.drivekP*(des-act)/Math.max(0.2,vFree); duty=Math.max(-1,Math.min(1,duty));
+      const o=drvWheel(duty,act,k,D); Fi=o.F; amp=n*o.amp; }
     let F=4*Fi*(n/4)*(strafe?se:1);
     const need=(vCap-v)*m/dt; if(F*need>0&&Math.abs(F)>Math.abs(need)) F=need;
     v+=F/m*dt; if(v>vCap*1.05) v=vCap*1.05; x+=v*dt; t+=dt; if(v>vTop) vTop=v; }
@@ -6352,13 +6402,11 @@ function calDrive1D(dIn,strafe,o){
 function calDriveVfree(){ return P.driveRpm*2*Math.PI/60/P.driveGR*P.driveWD/2000; }
 /* סיבוב שלם במקום: אותה דינמיקה כמו driveStep (מומנט מהגלגלים, גרירה סביב הציר, תקרת קצב) */
 function calTurn1D(turnDeg){
-  const r=P.driveWD/2000, n=Math.max(1,P.nDrive), m=Math.max(0.5,P.botMass);
-  const lx=M(P.botW/2), ly=M(P.botL/2), L=lx+ly, Iz=Math.max(1e-4,m*(M(P.botW)**2+M(P.botL)**2)/12);
-  const vFree=Math.max(1e-6,P.driveRpm*2*Math.PI/60/P.driveGR*r), Fstall=P.driveNm*P.driveGR/r, grip=P.muWheel*m*G/n;
-  const tW=(turnDeg!=null?turnDeg:P.turn)*Math.PI/180, dt=1/240; let w=0,a=0,t=0;
-  while(a<2*Math.PI&&t<20){ const k=Math.max(6,P.battV)/12, des=tW*L, act=w*L;
+  const D=drvGeo(), n=D.n, L=D.L, Iz=D.Iz, vFree=D.vFree;   /* v84: אותו מודל גלגל וזרועות כמו driveStep */
+  const tW=(turnDeg!=null?turnDeg:P.turn)*Math.PI/180, dt=1/240; let w=0,a=0,t=0,amp=0;
+  while(a<2*Math.PI&&t<20){ const k=Math.max(6,P.battV-amp*P.battR)/12, des=tW*L, act=w*L;
     let duty=des/(vFree*k)+P.drivekP*(des-act)/Math.max(0.2,vFree); duty=Math.max(-1,Math.min(1,duty));
-    let Fi=Fstall*k*(duty-act/(vFree*k)); Fi=Math.max(-Fstall*k,Math.min(Fstall*k,Fi)); if(Math.abs(Fi)>grip) Fi=Math.sign(Fi)*grip;
+    const o=drvWheel(duty,act,k,D), Fi=o.F; amp=n*o.amp;
     let nw=w+4*Fi*L*(n/4)/Iz*dt; nw*=Math.exp(-dt*2.2); if((nw-tW)*(w-tW)<0) nw=tW; nw=Math.min(nw,tW);
     w=nw; a+=w*dt; t+=dt; }
   return +t.toFixed(3);
@@ -6398,9 +6446,10 @@ function calSolveDrive(){
 /* מה הסימולטור נותן עכשיו — אותם שדות, כדי להשוות לפני שמודדים */
 function calDriveSim(){
   const D=calDriveVal("calDd")||96, f=calDrive1D(D,false), s=calDrive1D(D,true), w=calTurn1D();
-  const out=$("oCalW"); if(out) out.innerHTML=row("מהירות מרבית",fmt(Math.min(P.speed,calDriveVfree()),2)+" מ׳/ש׳")+
+  const vT=Math.min(P.speed,drvTop(drvGeo()));   /* v84: עם ההפסדים, לא המהירות החופשית של המנוע */
+  const out=$("oCalW"); if(out) out.innerHTML=row("מהירות מרבית",fmt(vT,2)+" מ׳/ש׳")+
     row("קדימה "+D+"″",fmt(f.t,2)+" שנ׳")+row("הצידה "+D+"″",fmt(s.t,2)+" שנ׳")+row("סיבוב שלם",fmt(w,2)+" שנ׳");
-  return {v:Math.min(P.speed,calDriveVfree()),tF:f.t,tS:s.t,t360:w};
+  return {v:vT,tF:f.t,tS:s.t,t360:w};
 }
 /* מיומן אודומטריה (ODO.pts: זמן, x, z באינצ׳ים, כיוון ברדיאנים) */
 function calDriveFromOdo(){
@@ -6436,7 +6485,7 @@ function calDriveFromOdo(){
 const AIC={
   W:17, L:17, H:15,
   vMax:1.45,        /* מ׳/ש׳ — שלדת מקנום טיפוסית של 312 */
-  aMax:8.3,         /* מ׳/ש׳² — מוגבל אחיזה, לא מנוע: μ≈0.85 כפול g, כמו השלדה שלנו (v64; היה 6 — והשלדה שלנו דחפה בחצי כוח) */
+  aMax:8.3,         /* מ׳/ש׳² — מוגבל אחיזה, לא מנוע: μ≈0.85 כפול g, כמו השלדה שלנו (v64; היה 6 — והשלדה שלנו דחפה בחצי כוח). v84: בוט עם הרובוט האמיתי — חלקי √2 (aiAMax) */
   wMax:3.4,         /* רד׳/ש׳ */
   mass:13,
   magCap:4,
@@ -6445,6 +6494,9 @@ const AIC={
   pinLimit:4.2,     /* שנ׳ מגע רצוף לפני שהבולם חייב לסגת */
   pinRelease:2.6    /* שנ׳ של הצמדה אמיתית לפני שהוא משחרר — G421 סופר עד שלוש */
 };
+/* v84: בוט שנוסע עם הרובוט האמיתי — גלגלי מקנום, הגלילים ב־45°: מכל גלגל נשאר μN/√2 בכל כיוון.
+   הבנייות המובנות נשארות על AIC.aMax (הבדיקות והאיזון של הבוטים כוילו עליו) */
+function aiAMax(b){ let real=false; try{ real=!!(BLD&&REAL&&REAL.B&&bldBot(b).real); }catch(e){} return real?AIC.aMax*Math.SQRT1_2:AIC.aMax; }
 const BOTS=[];
 const GAME={full:false, randomRoles:true, randAuto:true, ghost:true,
             swap:true, assistOK:true, t:0, skill:1};
@@ -6927,13 +6979,13 @@ function aiDrive(b,tx,tz,dt,speedCap){
   /* v74 B3a: גם ליד מסילת המסגרת (לא רק ליד הרגל) — המגע נשרק עד 16″ מהרגל, והבוט מגיע אליו מהצד */
   if(cap>1.1&&v74rbRailCap(b)) cap=1.1;
   /* האטה לקראת היעד — שורש של שתיים כפול תאוצה כפול מרחק */
-  let vWant=I(d)<1.5?0:Math.min(cap,Math.sqrt(2*AIC.aMax*(Q77?1+0.6*Q77.dw:1)*d));   /* v74 B9: אזור מת של 1.5″ — לא ״דוחפים״ יעד שבתוך מבנה. v77: נהג חלש בולם מאוחר — עובר את היעד וחוזר */
+  let vWant=I(d)<1.5?0:Math.min(cap,Math.sqrt(2*aiAMax(b)*(Q77?1+0.6*Q77.dw:1)*d));   /* v74 B9: אזור מת של 1.5″ — לא ״דוחפים״ יעד שבתוך מבנה. v77: נהג חלש בולם מאוחר — עובר את היעד וחוזר */
   let wx=d<1e-4?0:dx/d*vWant, wz=d<1e-4?0:dz/d*vWant;
   if(Q77){ const q=v77bWobble(b,Q77,I(d)); const c=Math.cos(q.a), s=Math.sin(q.a);
     const rx=(wx*c-wz*s)*q.s, rz=(wx*s+wz*c)*q.s; wx=rx; wz=rz; }
   b.ivx=wx; b.ivz=wz; b.ivSet=true;   /* v64: הכוונה — לשופט ולמוח */
   /* תקרת תאוצה — הרובוט לא מחליף כיוון בפריים אחד */
-  const ax=wx-b.vx, az=wz-b.vz, am=Math.hypot(ax,az), aCap=AIC.aMax*dt*(Q77?1-0.5*Q77.dw:1);   /* v77: נהג חלש — תאוצה רכה */
+  const ax=wx-b.vx, az=wz-b.vz, am=Math.hypot(ax,az), aCap=aiAMax(b)*dt*(Q77?1-0.5*Q77.dw:1);   /* v77: נהג חלש — תאוצה רכה */
   if(am>aCap){ b.vx+=ax/am*aCap; b.vz+=az/am*aCap; } else { b.vx=wx; b.vz=wz; }
   /* v61: שלדת טנק לא זזה הצידה — מסתובבת אל כיוון הנסיעה (קדימה או אחורה) ונוסעת רק לאורך הגוף */
   if(BLD&&!BLD_DRIVE[bldBot(b).drive].strafe){ const sp=Math.hypot(b.vx,b.vz); b.tankMov=I(d)>6&&sp>0.08;
@@ -7400,7 +7452,7 @@ function aiStep(b,dt){
   botFaultTick(b,dt);
   if(botFault(b,"radio")){ b.vx=0; b.vz=0; }                       /* מקלט מנותק — עוצר */
   if(botFault(b,"batt")){ const sp=Math.hypot(b.vx,b.vz), mx=AIC.vMax*skill(b).v*0.93;   /* 1.12.5: 93% מהמהירות של הבוט עצמו (כמו אצלי) — 85% מ-1.45 לא נגע ברמות 0/1 */ if(sp>mx){ b.vx*=mx/sp; b.vz*=mx/sp; } }
-  { const dx=b.vx-v0x, dz=b.vz-v0z, dm=Math.hypot(dx,dz), cap=AIC.aMax*dt*(botFault(b,"grip")?0.45:1);
+  { const dx=b.vx-v0x, dz=b.vz-v0z, dm=Math.hypot(dx,dz), cap=aiAMax(b)*dt*(botFault(b,"grip")?0.45:1);
     if(dm>cap){ b.vx=v0x+dx/dm*cap; b.vz=v0z+dz/dm*cap; }
     b.body.velocity.x=b.vx; b.body.velocity.z=b.vz; }
   b.body.position.y=0; b.body.velocity.y=0; b.body.wakeUp();
@@ -13620,8 +13672,9 @@ function stepSim(dt){
   botBody.wakeUp();
   botBody.position.y=0; botBody.velocity.y=0;     // הרובוט נוסע על הגלגלים, לא צף ולא שוקע
   const lim=M(HALF-P.botW*.72);
-  botBody.position.x=Math.max(-lim,Math.min(lim,botBody.position.x));
-  botBody.position.z=Math.max(-lim,Math.min(lim,botBody.position.z));
+  /* v84: הקיר עוצר גם את המהירות כלפי חוץ — קודם הגוף ננעל במקום אבל ״נסע״ 2.2 מ׳/ש׳ לתוך הקיר, הגלגלים לא נעצרו ולא דחפו */
+  for(const ax of ["x","z"]){ const p=botBody.position[ax];
+    if(Math.abs(p)>lim){ botBody.position[ax]=Math.sign(p)*lim; if(botBody.velocity[ax]*p>0) botBody.velocity[ax]=0; } }
   bot.group.position.copy(botBody.position); bot.group.rotation.y=bot.yaw;
   botShadow.position.x=botBody.position.x; botShadow.position.z=botBody.position.z;
   const spin=(ky*.9+Math.abs(kx)*.6)*dt*16;
@@ -13718,8 +13771,8 @@ function stepSim(dt){
          תקציב של μ·g·dt לפריים: דחיפה קטנה ממנו נבלעת (גם המיקום מוחזר — אחרת הפותר מזיז את הגוף בתוך הצעד
          והבלימה אחרי הצעד מאוחרת), דחיפה חזקה ממנו (דוחף כבד/חזק יותר) מזיזה, ודחיפת שחרור מהפיזיקה לא מעיפה */
       const BRK=[];
-      if(botBody&&myBraked(dr,kt)) BRK.push({b:botBody,bud:Math.max(4,(CH.aMax||8)*0.9)*dt});
-      for(const ob of BOTS){ ob.brkSub=false; if(ob.on&&ob.body&&humBraked(ob)){ ob.brkSub=true; BRK.push({b:ob.body,bud:AIC.aMax*dt}); } }
+      if(botBody&&myBraked(dr,kt)) BRK.push({b:botBody,bud:drvBrakeBud()*dt});   /* v84: ברובוט האמיתי הבלימה לא נספרת פעמיים (drvBrakeBud) */
+      for(const ob of BOTS){ ob.brkSub=false; if(ob.on&&ob.body&&humBraked(ob)){ ob.brkSub=true; BRK.push({b:ob.body,bud:aiAMax(ob)*dt}); } }
       for(let i=0;i<n;i++){ if(i>0&&botBody){ botBody.force.x+=bfx; botBody.force.z+=bfz; } ballAero(); wallGuardPre(); world.internalStep(h); wallGuardPost();
         for(const q of BRK) brakeSub(q,h); }
       physAcc=Math.max(0,Math.min(h,physAcc-n*h)); }
@@ -14013,7 +14066,7 @@ function humStep(b,dt){
   const m=Math.hypot(wx,wz); if(m>1){ wx/=m; wz/=m; }
   wx*=AIC.vMax; wz*=AIC.vMax;
   b.ivx=wx; b.ivz=wz; b.ivSet=true;   /* v64: הכוונה של הנהג — לשופט */
-  const ax=wx-b.vx, az=wz-b.vz, am=Math.hypot(ax,az), aCap=b.brkSub?0:AIC.aMax*dt;   /* 1.12.5: בבלימה החיכוך כבר הופעל בתת־הצעדים (brakeSub) */
+  const ax=wx-b.vx, az=wz-b.vz, am=Math.hypot(ax,az), aCap=b.brkSub?0:aiAMax(b)*dt;   /* 1.12.5: בבלימה החיכוך כבר הופעל בתת־הצעדים (brakeSub) */
   if(am>aCap){ b.vx+=ax/am*aCap; b.vz+=az/am*aCap; } else { b.vx=wx; b.vz=wz; }
   /* v63: שלדת טנק / 6 גלגלים גם בנהיגה אנושית — בלי תנועה הצידה (אותו כלל כמו aiDrive).
      בנהיגה ביחס לזירה הרובוט מסתובב אל כיוון הסטיק (קדימה או אחורה) */
@@ -20439,7 +20492,7 @@ const BLD_PRESETS=[
 const BLD_TUNE_KEYS=["botW","botL","intakeGap","intakeR","intakeF","ratio","feedTime","driveGR","muWheel","strafeEff",
   "driveWD","driveRpm","driveNm","botMass","wheelD","flyMass","angle",
   "muzzle","intakeH","camH","camFwd","camSide","camPitch","camFov",
-  "freeRpm","stallNm","nMot","flyK","intakeTime","nDrive","driveAmp","battV","camPx","speed","turn","slip"];   /* v83: החלקה מטבלה שנמדדה */   /* v83: עוד מהרובוט האמיתי */   /* v82: הרובוט האמיתי — הלוע, גובה האיסוף והמצלמה (בנייה אחרת = מה שבמעבדה) */   /* v76: גם הכוונון של מוסך 2 */
+  "freeRpm","stallNm","nMot","flyK","intakeTime","nDrive","driveAmp","battV","camPx","speed","turn","slip","battR"];   /* v83: החלקה מטבלה שנמדדה */   /* v83: עוד מהרובוט האמיתי */   /* v82: הרובוט האמיתי — הלוע, גובה האיסוף והמצלמה (בנייה אחרת = מה שבמעבדה) */   /* v76: גם הכוונון של מוסך 2 */
 /* v75: מפתחות שהבנייה כופלת על ערך המעבדה (ולא דורסת) */
 const BLD_MULT_KEYS=["intakeF","driveGR","botMass"];
 function bldSpecV(k){ const s=SPEC.find(x=>x.k===k); return s?s.v:P[k]; }
@@ -21443,7 +21496,7 @@ function bldNetReset(){ if(!BLD) return; const had=BLD.remote||Object.keys(BLD.n
    • התנהגות: בנייה ״real״ במוסך — מידות בלי רמפת הפרח, מסה, הנעה (גלגל, סל״ד, תמסורת), סוג האיסוף, ההעברה והיורה,
      קוטר גלגל הירי ומיקום המצלמה והזווית שלה. מהבלוק sim (כשיש): נקודת היציאה, זווית הירי, קיבולת, אילו כדורים, צד האיסוף.
    • ברשת: עובר רק סיכום הבנייה, כמו כל בנייה — בלי השם, בלי ההסבר ובלי המודל. */
-REAL={n:0,ver:0,at:"",data:null,B:null,over:null,mass:0,shift:[0,0],sim:{},glb:null,prim:null,holder:null,inner:null,spin:[],on:false,wait:false,busy:false,err:"",
+REAL={n:0,ver:0,at:"",data:null,B:null,over:null,mass:0,shift:[0,0],boxOff:[0,0],wheel:null,sim:{},glb:null,prim:null,holder:null,inner:null,spin:[],on:false,wait:false,busy:false,err:"",
   hw:0,ramp:null,info:null,rampPiv:[],rampAng:0,spinK:null,exitP:null,opt:realOptLoad(),cam:{t:0,n:-1},throat:[],flowerMode:"none"};
 /* v83: מה שבוחרים במוסך לרובוט האמיתי — מנוע האיסוף ומנוע ההעברה. רק הבחירה נשמרת, לא שום נתון מהקובץ */
 function realOptLoad(){ let o={}; try{ o=JSON.parse(localStorage.getItem("bbReal1")||"{}")||{}; }catch(e){} return {im:+o.im||0,tm:+o.tm||0}; }
@@ -21498,7 +21551,23 @@ function realDerive(d){
   const outMul=(s,conv)=>{ const r=ratio(s); return r?(conv==="teeth"?r:1/r):null; };
   const sim=d.sim&&typeof d.sim==="object"?d.sim:{}, dr=d.drive&&typeof d.drive==="object"?d.drive:{};
   const bb=realBox(d,pt=>/סוף משחק/.test(String(pt.system||"")))||realBox(d)||{mn:[-203,0,-203],mx:[203,300,203]};
-  const L=bb.mx[0]-bb.mn[0], W=bb.mx[2]-bb.mn[2], shift=[-(bb.mx[0]+bb.mn[0])/2,-(bb.mx[2]+bb.mn[2])/2];
+  const L=bb.mx[0]-bb.mn[0], W=bb.mx[2]-bb.mn[2], bc=[(bb.mx[0]+bb.mn[0])/2,(bb.mx[2]+bb.mn[2])/2];
+  /* v84: מרכזי הגלגלים — drive.wheel_centers_mm, ואם אין: הגלילים הכי גדולים שמסתובבים במערכת ההנעה (הגלגלים, לא הצירים) */
+  let wheel=null;
+  { const wc=dr.wheel_centers_mm&&typeof dr.wheel_centers_mm==="object"?dr.wheel_centers_mm:null;
+    let xs=null, zs=null;
+    if(wc&&Array.isArray(wc.x)&&Array.isArray(wc.z)&&wc.x.length&&wc.z.length&&wc.x.concat(wc.z).every(v=>isFinite(+v))){ xs=wc.x.map(Number); zs=wc.z.map(Number); }
+    else { let dMax=0; const cyl=k=>{ const pt=d.part_types[k], s=pt&&pt.shape||{}; return /הנעה|שלדה/.test(sysOf(k))&&pt.motion&&s.type==="cylinder"?+s.diameter||0:0; };
+      for(const k in d.part_types) dMax=Math.max(dMax,cyl(k));
+      const ps=dMax>=30?d.parts.filter(p=>Array.isArray(p.pos)&&cyl(p.type)>=dMax*0.9):[];
+      if(ps.length>=3){ xs=ps.map(p=>+p.pos[0]||0); zs=ps.map(p=>+p.pos[2]||0); } }
+    if(xs&&zs){ const cx=(Math.max(...xs)+Math.min(...xs))/2, cz=(Math.max(...zs)+Math.min(...zs))/2;
+      const hb=(Math.max(...xs)-Math.min(...xs))/2, ht=(Math.max(...zs)-Math.min(...zs))/2;
+      if(hb>=30&&ht>=30&&hb<=300&&ht<=300) wheel={c:[cx,cz],ly:hb/1000,lx:ht/1000}; } }
+  /* REAL.shift: מה שמזיזים את המודל (מ״מ, בצירים של הקובץ) כדי שראשית הגוף בסימולטור תשב עליו.
+     v84: עם מרכזי גלגלים — מרכז הגלגלים (הרובוט מסתובב סביבו, כמו באמת), ותיבת ההתנגשות זזה ב־boxOff כדי לכסות את הרובוט עצמו.
+     בלי — מרכז התיבה, כמו קודם (boxOff=0) */
+  const shift=wheel?[-wheel.c[0],-wheel.c[1]]:[-bc[0],-bc[1]], boxOff=wheel?[bc[0]-wheel.c[0],bc[1]-wheel.c[1]]:[0,0];
   const dt=String(dr.type||"");
   const B={id:"real",n:"🏆 הרובוט האמיתי שלנו",note:"הרובוט של הקבוצה לתחרות, מהקבצים של 02. רק בעל הקבוצה מחליף אותו.",
     drive:/swerve|סוורב/i.test(dt)?"swerve":/tank|טנק/i.test(dt)?"tank6":/x.?drive|omni|אומני/i.test(dt)?"xdrive":"mecanum",
@@ -21509,7 +21578,8 @@ function realDerive(d){
     xfer:types(/טרנספר|העברה/).length?"belt":"direct"};
   const o={};
   if(+dr.wheel_d_mm>0) o.driveWD=cl(+dr.wheel_d_mm,40,160);
-  if(+dr.motor_rpm>0){ o.driveRpm=cl(+dr.motor_rpm,40,6000); o.driveNm=+(bldSpecV("driveNm")*bldSpecV("driveRpm")/o.driveRpm).toFixed(3); }
+  if(+dr.motor_rpm>0){ o.driveRpm=cl(+dr.motor_rpm,40,6000); o.driveNm=+(bldSpecV("driveNm")*bldSpecV("driveRpm")/o.driveRpm).toFixed(3);
+    if(GB5203[o.driveRpm]){ o.driveNm=GB5203[o.driveRpm]; o.driveAmp=9.2; } }   /* v84: מנוע גובילדה מוכר — המומנט מהמפרט (לא מהקטלוג המכויל) */
   const gr=outMul(dr.ratio,"red"); if(gr) o.driveGRabs=cl(1/gr,0.2,6);
   /* גלגל הירי: הגליל הכי גדול שמסתובב במערכת הירי (בלי גלגלות) */
   let wd=0, wk=null; for(const k of types(/ירי/)){ const pt=d.part_types[k], s=pt.shape||{};
@@ -21600,9 +21670,16 @@ function realDerive(d){
   const dgr=outMul(sim.drive_ratio,"red"); if(dgr) o.driveGRabs=cl(1/dgr,0.2,6);
   if(num(sim.software_speed_cap_mps)) o.speed=cl(num(sim.software_speed_cap_mps),0.3,5);
   if(num(sim.turn_rate_dps)) o.turn=cl(num(sim.turn_rate_dps),30,720);
+  /* v84: בלי תקרה בקובץ — התקרה מעל מה שהשלדה יכולה (פי 1.15 מהמהירות החופשית, בשביל סוללה מלאה), כך שהפיזיקה היא שמגבילה */
+  { const rpm=o.driveRpm||bldSpecV("driveRpm"), gr=o.driveGRabs||1, wd=o.driveWD||bldSpecV("driveWD"), vf=rpm*2*Math.PI/60/gr*wd/2000;
+    if(o.speed==null&&vf>0) o.speed=+cl(vf*1.15,0.3,4).toFixed(2);
+    const Lw=wheel?wheel.lx+wheel.ly:0.0254*(inch(W)+inch(L))/2;
+    if(o.turn==null&&vf>0) o.turn=Math.round(cl(vf*1.15/Lw*180/Math.PI,30,600)); }
+  /* v84: התנגדות פנימית של סוללת 12 וולט של FTC עם החיווט, הנתיך והמחברים — בערך 0.09 אוהם (או מהקובץ) */
+  o.battR=num(sim.battery_r_ohm)?cl(num(sim.battery_r_ohm),0,0.3):0.09;
   if(num(sim.strafe_eff)) o.strafeEff=cl(num(sim.strafe_eff),0.2,1);
   if(num(sim.grip_mu)) o.muWheel=cl(num(sim.grip_mu),0.2,1.6);
-  if(num(sim.battery_v)) o.battV=cl(num(sim.battery_v),9,16);
+  if(num(sim.battery_v)) o.battV=cl(num(sim.battery_v),10,14.5);
   /* מצלמה */
   const cp=Array.isArray(sim.camera_pos_mm)?sim.camera_pos_mm.map(num):null;
   if(cp&&cp.every(v=>v!=null)){ o.camH=+cl(inch(cp[1]),2,29).toFixed(2); o.camFwd=+cl(inch(cp[0]+shift[0]),-9,9).toFixed(2); o.camSide=+cl(inch(cp[2]+shift[1]),-9,9).toFixed(2); }
@@ -21626,10 +21703,10 @@ function realDerive(d){
   /* v83: איפה הגלגלת נוגעת בכדור שעל הרצפה — מהציר הקדמי (x וגובה), קוטר הגלגלת וקוטר הכדור.
      מרכז הכדור במגע: במרחק R_גלגלת+R_כדור מהציר, בגובה R_כדור. reach = כמה הכדור רחוק מהפגוש (התיבה של הסימולטור) ברגע המגע;
      גלגלת שמאחורי הפגוש = 0 (הכדור נכנס לפתח עד הגלגלת). המשיכה מתחילה חצי אינץ׳ לפני המגע (intakeR) */
-  const Rb=BALLSETS.pollen.bd*25.4/2, bump=Bf.l*25.4/2;
-  let reach=0, cx=bump+Rb, throat=120;
+  const Rb=BALLSETS.pollen.bd*25.4/2, bump0=Bf.l*25.4/2, bumpOf=s=>bump0+s*boxOff[0];   /* v84: הפגוש נמדד ממרכז הגלגלים — התיבה זזה ב־boxOff */
+  let reach=0, bump=bump0+boxOff[0], cx=bump+Rb, throat=120;
   { const ps=d.parts.filter(p=>rollK.includes(p.type)&&Array.isArray(p.pos)&&Math.abs(diaOf(p.type)-rollD)<1);
-    if(ps.length&&rollD>0){ const side=sim.intake_side==="back"?-1:1;
+    if(ps.length&&rollD>0){ const side=sim.intake_side==="back"?-1:1; bump=bumpOf(side); cx=bump+Rb;
       const px=Math.max(...ps.map(p=>side*(+p.pos[0]||0)))*side, h=num(sim.intake_axle_h_mm)!=null?num(sim.intake_axle_h_mm):+ps[0].pos[1]||0;
       const Rw=rollD/2, dz=h-Rb, dxC=Rw+Rb>Math.abs(dz)?Math.sqrt((Rw+Rb)*(Rw+Rb)-dz*dz):0;
       const c=side*(px+shift[0])+dxC; reach=Math.max(0,c-Rb-bump); cx=Math.max(c,bump+Rb);
@@ -21644,11 +21721,11 @@ function realDerive(d){
     ramp.box={back:bb.mn[0],zc:(bb.mx[2]+bb.mn[2])/2};
     ramp.corners=realCorners(d,new Set(ramp.parts));
     const tip=Math.max(...realRampRot(ramp,ramp.corners,ramp.dep).map(c=>c[0]));
-    ramp.ext=isFinite(tip)?+Math.max(0,inch(tip+shift[0]-bump)).toFixed(2):num(sim.ramp_extends_mm)!=null?+inch(num(sim.ramp_extends_mm)).toFixed(2):0;
+    ramp.ext=isFinite(tip)?+Math.max(0,inch(tip+shift[0]-(bump0+boxOff[0]))).toFixed(2):num(sim.ramp_extends_mm)!=null?+inch(num(sim.ramp_extends_mm)).toFixed(2):0;
     ramp.warn=realRampSweep(ramp,ramp.corners); }
   const ff=sim.from_flower;
   const flowerMode=ramp?(ff===false||ff==="none"?"none":ff==="direct"||ff==="intake"?"direct":ramp.flower?"ramp":"none"):(ff===true||ff==="direct"||ff==="intake"?"direct":"none");
-  return {B:Bf,over:o,mass:mass?cl(mass,4,20):0,shift,sim,hw,ramp,flowerMode,spinK,exitP,info:{IM,TM,im,tm,vIn,vTr,rollD,beltMm,rIn,rTr,reach:+inch(reach).toFixed(2),throatMm:Math.round(throat)}};
+  return {B:Bf,over:o,mass:mass?cl(mass,4,20):0,shift,boxOff,wheel,sim,hw,ramp,flowerMode,spinK,exitP,info:{IM,TM,im,tm,vIn,vTr,rollD,beltMm,rIn,rTr,reach:+inch(reach).toFixed(2),throatMm:Math.round(throat)}};
 }
 /* ── המודל ── */
 /* צבעים של חלקים שקופים (פוליקרבונט) — לפי החומר שבקובץ */
@@ -21773,9 +21850,11 @@ function realInFlower(b){
   for(const f of flowers) if(Math.hypot(x-f.x,z-f.z)<P.flowBore/2+0.6) return f;
   return null; }
 /* v83: הפרח ביחס לרובוט — המרחק מהפגוש למרכז הפרח לאורך הכיוון של הרובוט, הסטייה הצידית והזווית אל המרכז (אינץ׳, מעלות) */
+/* v84: הפגוש ממרכז הגוף (מרכז הגלגלים) — חצי האורך ועוד ההיסט של תיבת ההתנגשות (s=1 קדימה, -1 אחורה), אינץ׳ */
+function realBump(s){ s=s||1; return P.botL/2+(REAL&&REAL.on&&REAL.boxOff&&typeof drvReal==="function"&&drvReal()?s*REAL.boxOff[0]/25.4:0); }
 function realFlowerGeo(fl){
   const f=botForward(), dx=fl.x-I(bot.group.position.x), dz=fl.z-I(bot.group.position.z), fw=dx*f.x+dz*f.z, lat=dz*f.x-dx*f.z;
-  return {gap:fw-P.botL/2, lat, ang:Math.abs(Math.atan2(lat,Math.max(1e-6,fw)))*180/Math.PI}; }
+  return {gap:fw-realBump(1), lat, ang:Math.abs(Math.atan2(lat,Math.max(1e-6,fw)))*180/Math.PI}; }
 /* הפרח שהרובוט ניגש אליו: עד 15″ מהפגוש ופונה אליו (ברירת מחדל: 30° — בזמן הגישה; המשיכה עצמה דורשת 20°) */
 function realFlowerAhead(maxGap,maxAng){
   const G=maxGap==null?15:maxGap, A=maxAng==null?30:maxAng; let best=null, bd=1e9;
@@ -21794,7 +21873,7 @@ function realFlowerLow(fl){ let lo=null;
   for(const b of balls) if(realInFlower(b)===fl&&(!lo||b.body.position.y<lo.body.position.y)) lo=b;
   return lo&&I(lo.body.position.y)<=P.flowGapTop?lo:null; }
 /* נקודת המגע של גלגלת האיסוף בכדור (עולם, מטר): הפגוש + רדיוס הכדור + reach, במרכז הרוחב */
-function realContactPt(s){ const f=botForward(), k=M(P.botL/2+BALLSETS.pollen.bd/2+(REAL.info&&REAL.info.reach||0))*(s||1);
+function realContactPt(s){ const f=botForward(), k=M(realBump(s||1)+BALLSETS.pollen.bd/2+(REAL.info&&REAL.info.reach||0))*(s||1);
   return {x:bot.group.position.x+f.x*k, z:bot.group.position.z+f.z*k}; }
 function realTick(dt){
   const R=REAL.ramp; if(!REAL.on||!R) return;
@@ -21828,7 +21907,7 @@ function realIntakeMouth(mo,f,rg,CAP,B,dt){
   const vbx=botBody.velocity.x, vbz=botBody.velocity.z, reach=I0.reach||0;
   for(let i=balls.length-1;i>=0;i--){
     const b=balls[i], bp=b.body.position; if(bp.y>M(P.intakeH)) continue;   /* מעל ציר הגלגלת — לא נתפס */
-    const rb=BALLSETS[b.kind].bd/2, rx=I(bp.x-px), rz=I(bp.z-pz), fw=rx*fx+rz*fz, lat=rx*rg.x+rz*rg.z, gap=fw-P.botL/2-rb;
+    const rb=BALLSETS[b.kind].bd/2, rx=I(bp.x-px), rz=I(bp.z-pz), fw=rx*fx+rz*fz, lat=rx*rg.x+rz*rg.z, gap=fw-realBump(mo.s)-rb;
     if(gap>P.intakeR+2||gap<-rb||Math.abs(lat)>mo.hw+rb*0.6) continue;
     /* מהירות הפגיעה נמדדת עוד לפני המגע: אחרי ההתנגשות הכדור כבר נהדף קדימה ונראה ״איטי״ */
     const v=b.body.velocity, close=(vbx-v.x)*fx+(vbz-v.z)*fz;
@@ -21895,7 +21974,7 @@ function realSet(x){
   const had=!!REAL.B;
   if(REAL.holder&&REAL.holder.parent) REAL.holder.parent.remove(REAL.holder);
   realDispose(REAL.glb); realDispose(REAL.prim);
-  Object.assign(REAL,{data:null,B:null,over:null,mass:0,shift:[0,0],sim:{},glb:null,prim:null,holder:null,inner:null,spin:[],on:false,hw:0,ramp:null,info:null,rampPiv:[],rampAng:0,flowerMode:"none",spinK:null,exitP:null});
+  Object.assign(REAL,{data:null,B:null,over:null,mass:0,shift:[0,0],boxOff:[0,0],wheel:null,sim:{},glb:null,prim:null,holder:null,inner:null,spin:[],on:false,hw:0,ramp:null,info:null,rampPiv:[],rampAng:0,flowerMode:"none",spinK:null,exitP:null});
   /* v83: קובץ שהגזירה נכשלת עליו — כאילו אין רובוט, עם הודעה בחלונית החשבון */
   if(x) try{ const v=realDerive(x.data); Object.assign(REAL,v,{data:x.data,ver:x.ver||0,at:x.at||"",glb:x.scene||null});
     const rs=new Set(REAL.ramp?REAL.ramp.parts:[]);
@@ -21903,7 +21982,7 @@ function realSet(x){
     if(REAL.glb){ realMats(REAL.glb,x.data); REAL.spin=realSpinSetup(REAL.glb,x.data); }
     if(REAL.ramp) realRampSetup(x.data,rs); }
   catch(e){ console.warn(e); realDispose(REAL.glb); realDispose(REAL.prim); if(x.scene&&x.scene!==REAL.glb) realDispose(x.scene);
-    Object.assign(REAL,{data:null,B:null,over:null,mass:0,shift:[0,0],sim:{},glb:null,prim:null,holder:null,inner:null,spin:[],on:false,hw:0,ramp:null,info:null,rampPiv:[],rampAng:0,spinK:null,exitP:null});
+    Object.assign(REAL,{data:null,B:null,over:null,mass:0,shift:[0,0],boxOff:[0,0],wheel:null,sim:{},glb:null,prim:null,holder:null,inner:null,spin:[],on:false,hw:0,ramp:null,info:null,rampPiv:[],rampAng:0,spinK:null,exitP:null});
     REAL.flowerMode="none"; REAL.err="קובץ הרובוט לא תקין — הרובוט לא נטען"; x=null; }
   if(!x){ REAL.ver=0; REAL.at=""; }
   REAL.n++; bldVerUp();
