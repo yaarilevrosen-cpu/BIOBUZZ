@@ -46,17 +46,130 @@ const ramp=await page.evaluate(async()=>{ const S=__sim, f=S.flowers[0], out={};
   /* רמפה איטית מאוד: בזמן שהיא עוד לא למטה — לא נאסף שום כדור מהפרח */
   const t0=S.REAL.ramp.t; S.REAL.ramp.t=3; S.setIntake(true); S.advance(0.4); out.slowAng=S.REAL.rampAng; out.slowMag=S.bot.mag;
   S.setIntake(false); S.REAL.ramp.t=t0; S.advance(1.5); go();
-  S.setIntake(true); S.advance(0.5); out.down=S.REAL.rampAng; out.isDown=S.realRampDown(); out.mag=S.bot.mag;
+  S.setIntake(true); S.advance(0.5); out.down=S.REAL.rampAng; out.isDown=S.realRampDown();
+  /* v83 (ריאליזם): הפולן מתגלגל על הפלטה אל הגלגלת ועובר בגרון — לא נשאב מיד */
+  S.advance(1.0); out.mag=S.bot.mag+S.REAL.throat.length;
   S.setIntake(false); S.advance(1.0); out.up=S.REAL.rampAng; return out; });
 ok(ramp.ahead,'החרטום מול פרח');
 ok(ramp.slowAng>8&&ramp.slowMag===0,'הרמפה עוד לא למטה — לא אוספים מהפרח ('+ramp.slowAng.toFixed(0)+'°, '+ramp.slowMag+' כדורים)');
 ok(ramp.isDown&&ramp.down<=8,'איסוף פועל מול פרח: הרמפה למטה ('+ramp.down.toFixed(1)+'°)');
-ok(ramp.mag>=1,'עם הרמפה למטה הפולן מתגלגל אל האיסוף ('+ramp.mag+' כדורים בחצי שנייה)');
+ok(ramp.mag>=1,'עם הרמפה למטה הפולן מתגלגל אל האיסוף ('+ramp.mag+' כדורים בשנייה וחצי)');
 ok(ramp.up>=119,'איסוף כבוי: הרמפה חוזרת למצב המתנה ('+ramp.up.toFixed(1)+'°)');
 
 // חיווי מצלמה
 const cam=await page.evaluate(async()=>{ __sim.uiSetMode('play'); await new Promise(r=>setTimeout(r,800)); const el=document.getElementById("realCam"); return {hidden:el.hidden,t:el.textContent,c:el.className}; });
 ok(!cam.hidden&&/📷/.test(cam.t)&&/ok|no/.test(cam.c),'חיווי המצלמה מוצג במשחק ('+cam.t+')');
+
+// ── v83 ריאליזם 1: איסוף במגע (לא שאיבה), מהירות הכדור, גרון ──
+const fl1=await page.evaluate(()=>{ const S=__sim, P=S.P, I0=S.REAL.info, o={reach:I0.reach,R:P.intakeR,thr:I0.throatMm};
+  for(const b of S.BOTS) b.on=false;
+  const put=(gap)=>{ S.clearBalls(); S.setClip([]); S.allKeysUp(); S.setPose(0,-20,0); S.setIntake(true);
+    S.addBall("pollen",0,1.4,-20+P.botL/2+gap+1.4); return S.balls[S.balls.length-1]; };
+  const run=(im,gap,sec)=>{ S.realOptSet("im",im); const b=put(gap); let vmax=0, grab=null, cap=null, t=0;
+    for(let i=0;i<sec*120;i++){ S.advance(1/120); t+=1/120;
+      if(S.balls.includes(b)){ const v=b.body.velocity; vmax=Math.max(vmax,Math.hypot(v.x,v.z)); }
+      if(grab==null&&S.REAL.throat.length) grab=t; if(cap==null&&S.clip.length){ cap=t; break; } }
+    return {vmax,grab,cap,thT:S.realThroatT(),vIn:S.REAL.info.vIn}; };
+  o.far=run(435,3,1); o.near435=run(435,0.2,1); o.near1150=run(1150,0.2,1); o.zone=run(435,0.45,1.5);
+  return o; });
+ok(fl1.R<=fl1.reach+0.6&&fl1.R>=0.3,'טווח המשיכה = המגע האמיתי + חצי אינץ׳ (reach '+fl1.reach+'″, intakeR '+fl1.R+'″)');
+ok(fl1.far.cap==null&&fl1.far.vmax<0.05,'כדור 3″ לפני הפגוש לא נשאב ('+fl1.far.vmax.toFixed(2)+' מ׳/ש׳)');
+ok(fl1.near435.grab!=null&&fl1.near435.grab<0.05,'כדור צמוד לפגוש נתפס מיד ('+fl1.near435.grab+')');
+ok(fl1.near435.cap!=null&&Math.abs((fl1.near435.cap-fl1.near435.grab)-fl1.near435.thT)<0.03,'עובר בגרון לפני המחסנית: '+(fl1.near435.cap-fl1.near435.grab).toFixed(3)+' שנ׳ (צפוי '+fl1.near435.thT.toFixed(3)+')');
+ok(fl1.near1150.thT<fl1.near435.thT*0.5,'1150 — גרון מהיר יותר ('+fl1.near435.thT.toFixed(3)+'→'+fl1.near1150.thT.toFixed(3)+')');
+ok(fl1.zone.cap!=null&&fl1.zone.vmax<=fl1.zone.vIn/2+0.08,'באזור המשיכה הכדור לא מהיר מחצי ממהירות השפה ('+fl1.zone.vmax.toFixed(2)+' ≤ '+(fl1.zone.vIn/2).toFixed(2)+')');
+
+// ── ריאליזם 2: נכנסים בכדור במהירות מלאה — 435 דוחף, 1150 תופס ──
+const fl2=await page.evaluate(()=>{ const S=__sim, P=S.P;
+  const run=im=>{ S.realOptSet("im",im); S.clearBalls(); S.setClip([]); S.allKeysUp(); S.setPose(0,-60,0); S.setIntake(true);
+    S.addBall("pollen",0,1.4,-60+P.botL/2+40+1.4); const b=S.balls[S.balls.length-1]; let vmax=0, grab=null, t=0, vb=0;   /* vmax: הכדור נע קדימה (+z, נדחף) */
+    S.key("KeyW",true);
+    for(let i=0;i<300;i++){ S.advance(1/120); t+=1/120; if(S.balls.includes(b)){ vmax=Math.max(vmax,b.body.velocity.z); vb=Math.hypot(S.botBody.velocity.x,S.botBody.velocity.z); }
+      if(grab==null&&(S.REAL.throat.length||S.clip.length)){ grab=t; break; } }
+    S.allKeysUp(); return {vmax,grab,vb,vs:S.REAL.info.vIn}; };
+  return {a:run(435),b:run(1150)}; });
+ok(fl2.a.vb>0.9*fl2.a.vs&&fl2.a.vmax>fl2.a.vb*0.8,'435 במהירות מלאה ('+fl2.a.vb.toFixed(2)+' מ׳/ש׳ > 0.9×'+fl2.a.vs.toFixed(2)+'): הכדור נדחף קדימה ('+fl2.a.vmax.toFixed(2)+' מ׳/ש׳)');
+ok(fl2.b.grab!=null&&fl2.b.vmax<0.3&&fl2.b.vb<0.9*fl2.b.vs,'1150 תופס בתנועה בלי לדחוף (הכדור קדימה '+fl2.b.vmax.toFixed(2)+' מ׳/ש׳)');
+ok(fl2.a.grab==null||fl2.a.grab>fl2.b.grab+0.03,'435 תופס רק אחרי שהכדור נהדף ('+fl2.a.grab+' מול '+fl2.b.grab+')');
+
+// ── ריאליזם 3: הרמפה רק מקרוב ומול הפרח; רק הכדור הנמוך, רק פולן ──
+const fl3=await page.evaluate(()=>{ const S=__sim, P=S.P, f=S.flowers[0], o={ext:S.REAL.ramp.ext,rin:S.realRampIn()};
+  const at=(gap,off)=>{ S.stageMatch(); S.setClip([]); S.allKeysUp();
+    for(const b of S.balls.slice()){ if(Math.hypot(S.I(b.body.position.x)-f.x,S.I(b.body.position.z)-f.z)>4) S.removeBall(b); }
+    const c=P.botL/2+gap; S.setPose(f.x-f.vx*c,f.z-f.vz*c,Math.atan2(f.vx,f.vz)*180/Math.PI+off); S.setIntake(true); };
+  const n=()=>S.clip.length+S.REAL.throat.length;
+  S.realOptSet("im",435);
+  at(Math.min(14,o.ext+o.rin+1.5),0); S.advance(2); o.far={n:n(),ang:S.REAL.rampAng};
+  at(3.5,40); S.advance(2); o.off40=n();
+  at(3.5,0); S.advance(2.5); o.ok=n();
+  /* בתחתית — נקטר: הרמפה לא דוחפת אותו, ומה שמעליו נשאר */
+  at(3.5,0); for(const b of S.balls.slice()) S.removeBall(b); S.addBall("red",f.x,1.9,f.z); S.addBall("pollen",f.x,5.6,f.z); S.advance(2); o.nec=n();
+  return o; });
+ok(fl3.far.n===0,'מרחוק (הפגוש '+(fl3.ext+fl3.rin+1.5).toFixed(1)+'″ ממרכז הפרח, הרמפה בולטת '+fl3.ext+'″): לא נאסף כלום מהפרח');
+ok(fl3.off40===0,'40° מהציר: לא נאסף מהפרח');
+ok(fl3.ok>=1,'מקרוב ומול הפרח: נאסף ('+fl3.ok+')');
+ok(fl3.nec===0,'נקטר בתחתית הפרח חוסם — הרמפה דוחפת רק פולן ורק את הכדור הנמוך');
+
+// ── ריאליזם 4+5: מסלול הרמפה (אזהרה במוסך), הזווית בקובץ, מוסכמות היחס ──
+const fl4=await page.evaluate(()=>{ const S=__sim, R=S.REAL.ramp, o={warn:R.warn.map(w=>w.k)};
+  o.gar=/⚠/.test(S.realGarHTML());
+  R.fileDeg=30; S.REAL.rampAng=30; S.realRampPose(); const q=S.REAL.rampPiv[0].quaternion; o.id=Math.abs(q.w)>0.9999; R.fileDeg=0; S.REAL.rampAng=R.stow; S.realRampPose();
+  return o; });
+ok(fl4.warn.includes("floor")&&fl4.gar,'הפלטה של הרובוט הדמיוני יורדת מתחת לרצפה בדרך להמתנה — אזהרה במוסך ('+fl4.warn.join(",")+')');
+ok(fl4.id,'realRampPose: בזווית שבקובץ (fileDeg) — בלי סיבוב');
+const rt=await page.evaluate(([d0])=>{ const S=__sim, cp=o=>JSON.parse(JSON.stringify(o));
+  const a=cp(d0); a.sim.intake_ratio="18:24"; a.sim.drive_ratio="2:1"; a.sim.shooter_ratio="1.5:1"; a.sim.camera_pitch_deg=70;
+  const ra=S.realDerive(a);
+  const b=cp(d0); delete b.sim.intake_ratio;
+  b.part_types.pulley_18T_m={system:"איסוף",what:"גלגלת 18 שיניים HTD5 למנוע",shape:{type:"cylinder",diameter:33,length:10,axis_local:"z"},motion:{type:"rotation",range_deg:"רציף"}};
+  b.part_types.pulley_24T={system:"איסוף",what:"גלגלת על ציר האיסוף",shape:{type:"cylinder",diameter:38,length:10,axis_local:"z"},motion:{type:"rotation",range_deg:"רציף"}};
+  const rb=S.realDerive(b); const c=cp(d0); delete c.sim.intake_ratio; const rc=S.realDerive(c);
+  /* בלי רמפה ובלי from_flower=true — אין איסוף מהפרח */
+  const e=cp(d0); delete e.sim.ramp_axis; e.sim.from_flower=null; const re=S.realDerive(e);
+  return {rIn:ra.info.rIn,gr:ra.over.driveGRabs,sr:ra.over.ratio,pitch:ra.over.camPitch,rInT:rb.info.rIn,rIn1:rc.info.rIn,fm:re.flowerMode,fmA:ra.flowerMode}; },[D]);
+ok(Math.abs(rt.rIn-0.75)<1e-6&&Math.abs(rt.rInT-0.75)<1e-6&&rt.rIn1===1,'intake_ratio ״18:24״ = שיניים מנוע:ציר (פי '+rt.rIn.toFixed(3)+'); בלי — מהשמות של הגלגלות ('+rt.rInT.toFixed(3)+'), אחרת 1');
+ok(rt.gr===2&&rt.sr===1.5,'drive_ratio / shooter_ratio הם הורדה (״2:1״ → '+rt.gr+', ״1.5:1״ → '+rt.sr+')');
+ok(rt.pitch===70,'זווית מצלמה עד 75° ('+rt.pitch+')');
+ok(rt.fm==="none"&&rt.fmA==="ramp",'בלי רמפה — אין איסוף מהפרח ('+rt.fm+'), עם רמפה — '+rt.fmA);
+// הרצה (RUNSTEP.flower): עוצרת לפי הקיבולת של הבנייה, ובלי רמפה לא ניגשת לפרח
+const rs=await page.evaluate(async([d0,g])=>{ const S=__sim, cp=o=>JSON.parse(JSON.stringify(o)), buf=Uint8Array.from(atob(g),c=>c.charCodeAt(0)).buffer, o={};
+  const go=async d=>{ await S.realLoadTest(d,buf.slice(0)); S.bldSet(-1,"real"); for(const b of S.BOTS) b.on=false; };
+  const a=cp(d0); a.sim.capacity=4; await go(a); o.cap=S.bldCapMe();
+  S.stageMatch(); S.setClip([]); const f=S.flowers[0]; S.setPose(f.x-f.vx*20,f.z-f.vz*20,Math.atan2(f.vx,f.vz)*180/Math.PI);
+  S.runStart([{k:"flower"}],"t"); let t=0; while(S.RUN.on&&t<10){ S.advance(0.1,1/60); t+=0.1; } o.n4=S.clip.length+S.REAL.throat.length;
+  const b=cp(d0); delete b.sim.ramp_axis; b.sim.from_flower=false; await go(b); o.fm=S.REAL.flowerMode;
+  S.stageMatch(); S.setClip([]); for(const x of S.balls.slice()){ if(S.I(x.body.position.y)<1.6&&!S.flowers.some(q=>Math.hypot(S.I(x.body.position.x)-q.x,S.I(x.body.position.z)-q.z)<4)) S.removeBall(x); }
+  S.setPose(f.x-f.vx*12,f.z-f.vz*12,Math.atan2(f.vx,f.vz)*180/Math.PI); const c0=S.flowers.map(q=>0);
+  S.runStart([{k:"flower"}],"t"); t=0; while(S.RUN.on&&t<10){ S.advance(0.1,1/60); t+=0.1; } o.nNo=S.clip.length+S.REAL.throat.length; o.tNo=t;
+  S.setIntake(true); S.setPose(f.x-f.vx*(S.P.botL/2+3),f.z-f.vz*(S.P.botL/2+3),Math.atan2(f.vx,f.vz)*180/Math.PI); S.setClip([]); S.advance(2); o.direct=S.clip.length+S.REAL.throat.length;
+  await go(cp(d0)); return o; },[D,G]);
+ok(rs.cap===4&&rs.n4===4,'הרצה ״איסוף מפרח״ ממלאת עד הקיבולת של הבנייה ('+rs.n4+'/'+rs.cap+', לא 3 קבוע)');
+ok(rs.fm==="none"&&rs.nNo===0&&rs.direct===0,'בלי רמפה (from_flower=false): לא אוספים מהפרח — לא בהרצה ('+rs.nNo+', '+rs.tNo.toFixed(1)+' שנ׳) ולא בנהיגה ('+rs.direct+')');
+
+// ── ריאליזם 7: מצלמה (לכל רובוט — כאן הקלאסי) ──
+const cm=await page.evaluate(()=>{ const S=__sim, o={}; S.bldSet(-1,"classic"); S.clearBalls(); for(const b of S.BOTS) b.on=false;
+  const scan=(x,z,yaw,w,v)=>{ S.setPose(x,z,yaw); S.bot.yawRate=w||0; if(v) S.botBody.velocity.x=v; S.placeRobotCam(); const r=S.tagCalc(); return {n:r.n,ids:r.ids.map(t=>t.id),px:r.ids.map(t=>t.px),d:r.ids.map(t=>t.d),c:r.ids.map(t=>t.c),err:r.err}; };
+  o.rest=scan(-30,0,90); o.spin=scan(-30,0,90,3); o.slide=scan(-30,0,90,0,1.6);
+  o.far=scan(-68,0,90);
+  /* חסימה: לוח אטום בין המצלמה לתגים */
+  const m=new THREE.Mesh(new THREE.BoxGeometry(S.M(1),S.M(30),S.M(60)),new THREE.MeshStandardMaterial()); m.position.set(S.M(-22),S.M(10),0); S.fieldRoot.add(m); S.fieldRoot.updateMatrixWorld(true);
+  o.block=scan(-30,0,90); S.fieldRoot.remove(m);
+  /* מאחור: הופכים את הלוחות — אותה מצלמה רואה את הגב שלהם */
+  const tps=[]; S.fieldRoot.traverse(q=>{ if(q.userData&&q.userData.keepVisible&&q.isMesh) tps.push(q); });
+  for(const q of tps) q.rotateY(Math.PI); o.back=scan(-30,0,90); for(const q of tps) q.rotateY(Math.PI);
+  S.bot.yawRate=0; S.botBody.velocity.x=0; return o; });
+const pxOk=cm.rest.px.every(p=>p>=22), cOk=cm.rest.c.every(cs=>cs.length===4&&cs.every(([u,v])=>u>0&&u<1&&v>0&&v<1));
+ok(cm.rest.n>=2&&new Set(cm.rest.ids).size===cm.rest.n,'כל תג באשכול נספר לבד ('+cm.rest.n+' תגים: '+cm.rest.ids.join(',')+')');
+ok(pxOk&&cOk,'כל ארבע הפינות בתמונה והצלע הקצרה ≥ 22 פיקסלים ('+cm.rest.px.join(',')+')');
+ok(cm.block.n<cm.rest.n,'חסימה: לוח אטום בין המצלמה לתגים ('+cm.rest.n+'→'+cm.block.n+')');
+ok(cm.back.n===0,'מאחור — לא מזהים ('+cm.back.n+')');
+ok(cm.spin.n<cm.rest.n,'טשטוש בסיבוב 3 רד׳/שנ׳ ('+cm.rest.n+'→'+cm.spin.n+')');
+ok(cm.slide.n<cm.rest.n||cm.slide.err>cm.rest.err,'טשטוש בתנועה הצידה ('+cm.slide.n+', ±'+cm.slide.err.toFixed(2)+' מול ±'+cm.rest.err.toFixed(2)+')');
+ok(cm.far.n<cm.rest.n,'מרחוק פחות תגים (קטנים מ־22 פיקסלים או מחוץ לתמונה) ('+cm.far.n+')');
+const chip=await page.evaluate(async([d,g])=>{ const S=__sim; await S.realLoadTest(d,Uint8Array.from(atob(g),c=>c.charCodeAt(0)).buffer); S.bldSet(-1,"real");
+  S.uiSetMode('lab'); S.camOn=false; await new Promise(r=>setTimeout(r,500)); const h0=document.getElementById("realCam").hidden;
+  const t0=performance.now(); S.camOn=true; await new Promise(r=>setTimeout(r,800)); const el=document.getElementById("realCam"); const o={h0,h1:el.hidden,t:el.textContent,fresh:(S.CAMRES.t||0)>t0}; S.camOn=false; return o; },[D,G]);
+ok(chip.h0&&!chip.h1&&chip.fresh,'חיווי המצלמה גם במעבדה כשהמצלמה פתוחה, והסריקה טרייה ('+chip.t+')');
 
 ok(realErrs(errs).length===0,'אין שגיאות: '+realErrs(errs).slice(0,3).join(' | '));
 await browser.close(); done('v83_real');
