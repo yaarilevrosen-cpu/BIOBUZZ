@@ -3627,7 +3627,7 @@ const SPEC=[
  {g:"pChas", k:"botMass", t:"מסת הרובוט",         u:"ק״ג",   v:12.5, s:0.25, lo:4, hi:20, ed:1, act:"chas"},
  {g:"pChas", k:"nDrive",  t:"מספר מנועי הנעה",    u:"",      v:4,   s:1,    lo:2, hi:4,  ed:1, act:"chas"},
  {g:"pChas", k:"driveRpm",t:"מהירות חופשית של מנוע ההנעה", u:"סל״ד", v:312, s:1, lo:40, hi:6000, ed:1, act:"chas"},
- {g:"pChas", k:"driveNm", t:"מומנט עצירה למנוע הנעה", u:"N·m", v:2.383, s:0.01, lo:0.05, hi:20, ed:1, act:"chas"},
+ {g:"pChas", k:"driveNm", t:"מומנט עצירה למנוע הנעה", u:"N·m", v:3.57, s:0.01, lo:0.05, hi:20, ed:1, act:"chas"},
  {g:"pChas", k:"driveAmp",t:"זרם עצירה למנוע הנעה", u:"אמפר", v:9.2, s:0.1, lo:1, hi:20, ed:1, act:"chas"},
  {g:"pChas", k:"driveWD", t:"קוטר גלגל ההנעה",    u:"מ״מ",   v:96,  s:1,    lo:40, hi:160, ed:1, act:"chas"},
  {g:"pChas", k:"driveGR", t:"תמסורת חיצונית מנוע→גלגל", u:":1", v:1, s:0.05, lo:0.2, hi:6, ed:1, act:"chas"},
@@ -3698,24 +3698,27 @@ const SPEC=[
 
 /* קטלוג מנועים — מהירות חופשית, מומנט עצירה וזרם עצירה במתח 12 וולט.
    ערכים מדפי היצרן, מעוגלים. כל שדה נשאר ניתן לעריכה ידנית אחרי הבחירה.
-   v84: גובילדה 5203 — המומנט מדף היצרן בק״ג·ס״מ כפול 0.0981 (קודם היה גבוה בערך ב־30%):
-   6000=1.47, 1620=5.4, 1150=7.9, 435=18.7, 312=24.3, 223=38.0, 117=68.4, 84=93.6, 60=133.2 ק״ג·ס״מ. זרם בלי עומס 0.25 אמפר (DRV_I0) */
+   v84: מומנטי גובילדה כאן גבוהים בערך ב־30% מהמפרט (GB5203 למטה). הם נשארים כי הבנייות המובנות, הירי בתנועה
+   והדחיפה בבלימה כוילו עליהם (v74 U2, v76, v72 R3). הרובוט האמיתי לוקח את הערכים מהקובץ שלו או מ־GB5203, ו־compDriveFix לא נוגע בו */
 const MOTORS={
- gb6000:{n:"goBILDA 6000 · בלי ממסרה", rpm:6000, nm:0.144, a:9.2},
- gb1620:{n:"goBILDA 1620 · 3.7:1",  rpm:1620, nm:0.530, a:9.2},
- gb1150:{n:"goBILDA 1150 · 5.2:1",  rpm:1150, nm:0.775, a:9.2},
- gb435 :{n:"goBILDA 435 · 13.7:1",  rpm:435,  nm:1.834, a:9.2},
- gb312 :{n:"goBILDA 312 · 19.2:1",  rpm:312,  nm:2.383, a:9.2},
- gb223 :{n:"goBILDA 223 · 26.9:1",  rpm:223,  nm:3.727, a:9.2},
- gb117 :{n:"goBILDA 117 · 50.9:1",  rpm:117,  nm:6.708, a:9.2},
- gb84  :{n:"goBILDA 84 · 71.2:1",   rpm:84,   nm:9.179, a:9.2},
- gb60  :{n:"goBILDA 60 · 99.5:1",   rpm:60,   nm:13.062,a:9.2},
+ gb6000:{n:"goBILDA 6000 · בלי ממסרה", rpm:6000, nm:0.1912, a:9.2},
+ gb1620:{n:"goBILDA 1620 · 3.7:1",  rpm:1620, nm:0.66,  a:9.2},
+ gb1150:{n:"goBILDA 1150 · 5.2:1",  rpm:1150, nm:0.92,  a:9.2},
+ gb435 :{n:"goBILDA 435 · 13.7:1",  rpm:435,  nm:2.45,  a:9.2},
+ gb312 :{n:"goBILDA 312 · 19.2:1",  rpm:312,  nm:3.57,  a:9.2},
+ gb223 :{n:"goBILDA 223 · 26.9:1",  rpm:223,  nm:4.79,  a:9.2},
+ gb117 :{n:"goBILDA 117 · 50.9:1",  rpm:117,  nm:9.02,  a:9.2},
+ gb84  :{n:"goBILDA 84 · 71.2:1",   rpm:84,   nm:12.6,  a:9.2},
+ gb60  :{n:"goBILDA 60 · 99.5:1",   rpm:60,   nm:17.6,  a:9.2},
  rev   :{n:"REV HD Hex · בלי ממסרה", rpm:6000, nm:0.105, a:4.2},
  rev20 :{n:"REV HD Hex · UltraPlanetary 20:1", rpm:300, nm:1.68, a:4.2},
  nev20 :{n:"AndyMark NeveRest 20",  rpm:340,  nm:1.34,  a:11.5},
  nev40 :{n:"AndyMark NeveRest 40",  rpm:160,  nm:2.47,  a:11.5},
  nev60 :{n:"AndyMark NeveRest 60",  rpm:105,  nm:3.73,  a:11.5}
 };
+/* v84: גובילדה 5203 לפי דף היצרן — מומנט עצירה בק״ג·ס״מ כפול 0.0981, זרם עצירה 9.2 ובלי עומס 0.25 אמפר (DRV_I0):
+   6000=1.47, 1620=5.4, 1150=7.9, 435=18.7, 312=24.3, 223=38.0, 117=68.4, 84=93.6, 60=133.2 ק״ג·ס״מ */
+const GB5203={6000:0.144,1620:0.530,1150:0.775,435:1.834,312:2.383,223:3.727,117:6.708,84:9.179,60:13.062};
 /* 1.13: בתחרות מנוע ההנעה הוא מנוע אמיתי מהקטלוג (סל״ד, מומנט וזרם עצירה יחד), ותקרת המהירות בתוכנה
    לא עוברת 2.5 מ׳/ש׳ — בערך השלדה המהירה ביותר שקבוצות FTC נוהגות בה. במצב פתוח — הכול חופשי. */
 const COMP_VMAX=2.5;
@@ -4867,6 +4870,9 @@ function drvRoller(){ if(!drvReal()) return false; const d=bldMe().drive; return
 /* תקציב הבלימה בתת־הצעדים (brakeSub), מ׳/ש׳²: גבול האחיזה ברובוט האמיתי; בבנייות המובנות — כמו קודם (0.9 מהתאוצה, לפחות 4),
    כדי שרובוט עומד בבלימה ימשיך לעמוד בדחיפה כמו שכויל */
 function drvTrac(){ return drvReal()?P.muWheel*G*(drvRoller()?Math.SQRT1_2:1):Math.max(4,(CH.aMax||8)*0.9); }
+/* תקציב הבלם בתת־הצעדים לפריים הזה: ברובוט האמיתי — מה שנשאר מגבול האחיזה אחרי מה שהמנועים כבר בלמו (סך הכול ≤ האחיזה).
+   בבנייות המובנות כמו קודם — v72 R3 (רובוט של 20 ק״ג בבלימה לא זז מדחיפה של בוט) כויל על הבלם המלא בנוסף לבקר */
+function drvBrakeBud(){ return drvReal()?Math.max(0,drvTrac()-(CH.brkA||0)):drvTrac(); }
 function drvGeo(){
   const r=P.driveWD/2000, n=Math.max(1,P.nDrive), m=botMassKg();
   const wFree=P.driveRpm*2*Math.PI/60/P.driveGR, vFree=Math.max(1e-6,wFree*r);   // רד״ש בגלגל, מהירות חופשית של פני הגלגל
@@ -4946,7 +4952,7 @@ function driveStep(dt,cmdF,cmdR,cmdT){
   // פיקוד רצוי, בתוך תקרות התוכנה
   const tF=cmdF*P.speed, tR=cmdR*P.speed, tW=cmdT*(P.turn*Math.PI/180);
   /* v84: בלי שום פקודה — המנועים לא נותנים פקודה. ברובוט האמיתי: אפס הספק במצב BRAKE (כמו הקוד של הקבוצה), לא בקר שנוסע לאחור
-     עד גבול האחיזה. בבנייות המובנות הבקר נשאר (הדחיפה בבלימה כוילה עליו), אבל גם שם הבלימה נספרת פעם אחת (CH.brkA) */
+     עד גבול האחיזה. בבנייות המובנות הבקר נשאר (הדחיפה בבלימה כוילה עליו) */
   const real=drvReal(), idle=Math.abs(cmdF)<1e-4&&Math.abs(cmdR)<1e-4&&Math.abs(cmdT)<1e-4, brake=idle&&real;
   // קינמטיקה הפוכה של מקנום: [FL,FR,BL,BR]
   const kin=(a,b,c)=>[a+b+c*L, a-b-c*L, a-b+c*L, a+b-c*L];
@@ -13618,7 +13624,7 @@ function stepSim(dt){
          תקציב של μ·g·dt לפריים: דחיפה קטנה ממנו נבלעת (גם המיקום מוחזר — אחרת הפותר מזיז את הגוף בתוך הצעד
          והבלימה אחרי הצעד מאוחרת), דחיפה חזקה ממנו (דוחף כבד/חזק יותר) מזיזה, ודחיפת שחרור מהפיזיקה לא מעיפה */
       const BRK=[];
-      if(botBody&&myBraked(dr,kt)) BRK.push({b:botBody,bud:Math.max(0,drvTrac()-(CH.brkA||0))*dt});   /* v84: פחות מה שהמנועים כבר בלמו בצעד הזה — הבלימה לא נספרת פעמיים */
+      if(botBody&&myBraked(dr,kt)) BRK.push({b:botBody,bud:drvBrakeBud()*dt});   /* v84: ברובוט האמיתי הבלימה לא נספרת פעמיים (drvBrakeBud) */
       for(const ob of BOTS){ ob.brkSub=false; if(ob.on&&ob.body&&humBraked(ob)){ ob.brkSub=true; BRK.push({b:ob.body,bud:aiAMax(ob)*dt}); } }
       for(let i=0;i<n;i++){ if(i>0&&botBody){ botBody.force.x+=bfx; botBody.force.z+=bfz; } wallGuardPre(); world.internalStep(h); wallGuardPost();
         for(const q of BRK) brakeSub(q,h); }
@@ -16060,8 +16066,8 @@ function redSaveA(){ try{ localStorage.setItem("bbRedA1",JSON.stringify(RED.A));
 const RED_KEYS=["botW","botL","botMass","driveRpm","driveWD","speed","wheelD","freeRpm","ratio","nMot","intakeR","angle","muzzle"];
 const RED_PARTS={
   size:[{n:"18×18",v:{botW:18,botL:18}},{n:"16×16",v:{botW:16,botL:16}},{n:"14×14",v:{botW:14,botL:14}}],
-  chassis:[{n:"מהירה · 435 סל״ד",v:{driveRpm:435,driveNm:1.834,botMass:11.5}},{n:"מאוזנת · 312",v:{driveRpm:312,driveNm:2.383,botMass:12.5}},
-           {n:"חזקה · 223",v:{driveRpm:223,driveNm:3.727,botMass:13.5}}],
+  chassis:[{n:"מהירה · 435 סל״ד",v:{driveRpm:435,driveNm:2.7,botMass:11.5}},{n:"מאוזנת · 312",v:{driveRpm:312,driveNm:3.57,botMass:12.5}},
+           {n:"חזקה · 223",v:{driveRpm:223,driveNm:5.2,botMass:13.5}}],
   shooter:[{n:"גלגל גדול 120 מ״מ",v:{wheelD:120,ratio:2.5}},{n:"גלגל רגיל 100",v:{wheelD:100,ratio:3}},{n:"גלגל קטן מהיר 72",v:{wheelD:72,ratio:4}},
            {n:"מנוע אחד",v:{nMot:1}},{n:"שני מנועים",v:{nMot:2}}],
   intake:[{n:"חרטום רחב",v:{intakeR:12}},{n:"חרטום רגיל",v:{intakeR:8}},{n:"חרטום צר",v:{intakeR:5}}]
@@ -21385,7 +21391,7 @@ function realDerive(d){
   const o={};
   if(+dr.wheel_d_mm>0) o.driveWD=cl(+dr.wheel_d_mm,40,160);
   if(+dr.motor_rpm>0){ o.driveRpm=cl(+dr.motor_rpm,40,6000); o.driveNm=+(bldSpecV("driveNm")*bldSpecV("driveRpm")/o.driveRpm).toFixed(3);
-    const cat=Object.values(MOTORS).find(m=>/goBILDA/.test(m.n)&&m.rpm===o.driveRpm); if(cat){ o.driveNm=cat.nm; o.driveAmp=cat.a; } }   /* v84: מנוע גובילדה מוכר — המומנט מהקטלוג */
+    if(GB5203[o.driveRpm]){ o.driveNm=GB5203[o.driveRpm]; o.driveAmp=9.2; } }   /* v84: מנוע גובילדה מוכר — המומנט מהמפרט (לא מהקטלוג המכויל) */
   const gr=ratio(dr.ratio); if(gr) o.driveGRabs=cl(gr,0.2,6);
   /* גלגל הירי: הגליל הכי גדול שמסתובב במערכת הירי (בלי גלגלות) */
   let wd=0; for(const k of types(/ירי/)){ const pt=d.part_types[k], s=pt.shape||{};
