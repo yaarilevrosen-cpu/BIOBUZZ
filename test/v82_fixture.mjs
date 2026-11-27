@@ -11,7 +11,8 @@ export function fakeRobot(over={}){
     roof:{system:"מבנה הראש",what:"גג",shape:{type:"box",size:[300,3,300]},color:"#cfe8ff",material:"פוליקרבונט 3 ממ"},
     camfix:{system:"מצלמה",what:"עריסה מודפסת למצלמה",shape:{type:"box",size:[40,60,100]},color:"#f2b705",material:"מודפס"},
     cam:{system:"מצלמה",what:"מצלמה",shape:{type:"box",size:[70,16,50]},color:"#3a3d42",material:"קנוי"},
-    flr:{system:"סוף משחק – רמפה",what:"רמפה קדמית",shape:{type:"box",size:[60,3,380]},color:"#cfe8ff",material:"פוליקרבונט",motion:{type:"rotation",range_deg:"לא נקבע"}}
+    flr:{system:"סוף משחק – רמפה",what:"רמפה קדמית",shape:{type:"box",size:[60,3,380]},color:"#cfe8ff",material:"פוליקרבונט",motion:{type:"rotation",range_deg:"לא נקבע"}},
+    tpul:{system:"טרנספר והזנה",what:"גלגלת רחבה 30 שיניים HTD5 לרצועות",shape:{type:"cylinder",diameter:50,length:60,axis_local:"z"},color:"#f2b705",material:"מודפס",motion:{type:"rotation",range_deg:"רציף"}}
   };
   /* המצלמה: הציר הדק (y) מסובב 40° קדימה־מעלה סביב z — כלומר מבט 50° מעל האופק */
   const a=-40*Math.PI/180, qc=[Math.cos(a/2),0,0,Math.sin(a/2)];
@@ -25,7 +26,8 @@ export function fakeRobot(over={}){
     {type:"sramp",pos:[-60,280,0],quat_wxyz:[1,0,0,0]},
     {type:"roof",pos:[0,380,0],quat_wxyz:[1,0,0,0]},
     {type:"camfix",pos:[90,240,0],quat_wxyz:[1,0,0,0]},{type:"cam",pos:[92,254,30],quat_wxyz:qc},
-    {type:"flr",pos:[330,20,0],quat_wxyz:[1,0,0,0]}
+    {type:"flr",pos:[330,20,0],quat_wxyz:[1,0,0,0]},
+    {type:"tpul",pos:[20,200,0],quat_wxyz:[1,0,0,0]}
   ];
   return Object.assign({format:"apollo9662-robot/1",version:3,date:"2026-01-01 00:00",source:{project:"בדיקה"},
     frame:{origin:"מרכז",x:"קדימה",y:"למעלה",z:"לצד",units:"mm"},
