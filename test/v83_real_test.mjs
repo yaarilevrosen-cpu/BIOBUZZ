@@ -38,6 +38,31 @@ ok(cmp.bad===1150,'ערך שלא ברשימה לא נבחר');
 const gar=await page.evaluate(()=>__sim.realGarHTML());
 ok(/מנוע האיסוף/.test(gar)&&/1150/.test(gar)&&/רמפת הפרח/.test(gar),'במוסך: הבחירה והמספרים');
 
+// v83 פרטיות: אחרי שבוחרים את הרובוט האמיתי — שום מספר ממנו לא נשמר בדפדפן (הפרמטרים, ערכי הבסיס, תכן A, הגיבוי)
+const priv=await page.evaluate(async()=>{ const S=__sim, R=S.REAL, B=S.bldMe(), P=S.P;
+  S.saveParams(); S.RED.A={p:{botW:P.botW,angle:P.angle},m:{t:1.234567}}; S.redSaveA(); S.bkSnap();
+  await new Promise(r=>setTimeout(r,900));
+  const real=new Map(); const add=(k,v)=>{ if(typeof v==="number"&&isFinite(v)) real.set(v,k); };
+  for(const k in R.over) add(k,R.over[k]); add("w",B.w); add("l",B.l);
+  for(const k in (S.BLD.ap&&S.BLD.ap.vals||{})) add(k,P[k]);
+  /* ערך שהוא גם ערך המעבדה (או ברירת המחדל של מחוון) — מותר: הוא לא מגלה כלום */
+  const lab=new Set(); for(const k in S.BLD.base) lab.add(+S.BLD.base[k]);
+  for(const v of [...real.keys()]) if(lab.has(v)) real.delete(v);
+  /* בפרמטרים: רק המפתחות שבנייה מחליפה (שאר שדות המעבדה — לא מהרובוט, ומספר כמו 40 יכול להופיע שם במקרה) */
+  const skip=path=>{ const m=/biobuzz_params_v1\.(\w+)$/.exec(path); return !!m&&!(m[1] in S.BLD.base); };
+  const hits=[], nums=(x,path)=>{ if(typeof x==="number"){ if(real.has(x)&&!skip(path)) hits.push(path+"="+x+" ("+real.get(x)+")"); }
+    else if(typeof x==="string"){ let j; try{ j=JSON.parse(x); }catch(e){ j=undefined; } if(j!==undefined&&typeof j!=="string") nums(j,path); else if(/^-?[\d.]+$/.test(x)) nums(+x,path); }
+    else if(x&&typeof x==="object") for(const k in x) nums(x[k],path+"."+k); };
+  for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); nums(localStorage.getItem(k),k); }
+  const bs=JSON.parse(localStorage.getItem("bbBuildBase1")||"null"), lp=JSON.parse(localStorage.getItem("biobuzz_params_v1")||"null");
+  return {n:real.size,hits,ap:bs&&bs.ap,red:localStorage.getItem("bbRedA1"),
+    lsEqBase:!!lp&&Object.keys(S.BLD.base).every(k=>!(k in lp)||lp[k]===S.BLD.base[k]),memAngle:P.angle}; });
+ok(priv.n>=15,'(יש '+priv.n+' מספרים מהרובוט לבדוק)');
+ok(priv.hits.length===0,'אף ערך שנשמר בדפדפן לא שווה למספר מהרובוט ('+(priv.hits.slice(0,6).join(' | ')||'אין')+')');
+ok(priv.ap&&priv.ap.sig==="real"&&Object.keys(priv.ap.vals||{}).length===0,'נשמר רק ״הרובוט האמיתי בשימוש״, בלי הערכים ('+JSON.stringify(priv.ap)+')');
+ok(priv.lsEqBase&&priv.memAngle===66,'בפרמטרים השמורים — ערכי המעבדה; בזיכרון — של הרובוט');
+ok(priv.red===null,'תכן A מהרובוט האמיתי לא נשמר');
+
 // רמפת הפרח: יורדת מול פרח עם איסוף פועל, עולה כשמתרחקים
 const ramp=await page.evaluate(async()=>{ const S=__sim, f=S.flowers[0], out={};
   const L=Math.hypot(f.x,f.z)||1, ux=-f.x/L, uz=-f.z/L, back=S.P.botL/2+1.2+2.5;
