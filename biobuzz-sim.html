@@ -4875,7 +4875,9 @@ function drvGeo(){
   /* זרועות הסיבוב: מרכזי הגלגלים מהקובץ ברובוט האמיתי, חצי המידות בשאר */
   const W=drvReal()&&REAL.wheel?REAL.wheel:null, lx=W?W.lx:M(P.botW/2), ly=W?W.ly:M(P.botL/2);
   const Iz=Math.max(1e-4,m*(M(P.botW)*M(P.botW)+M(P.botL)*M(P.botL))/12);
-  return {r,n,m,wFree,vFree,Tw,Fstall,rk,grip,lx,ly,L:lx+ly,Iz};
+  /* ההפסדים והזרם בלי עומס — ברובוט האמיתי. בבנייות המובנות כמו קודם: הירי בתנועה (צניחת המתח) והדחיפה כוילו על זה */
+  const real=drvReal();
+  return {r,n,m,wFree,vFree,Tw,Fstall,rk,grip,lx,ly,L:lx+ly,Iz,real,eta:real?DRV_ETA:1,i0:real?DRV_I0:0};
 }
 /* כוח של גלגל אחד בכיוון הנסיעה שלו. act = מהירות פני הגלגל, k = מתח האוטובוס/12.
    duty=null — אפס הספק במצב BRAKE של גובילדה: המנוע מקוצר וכוח־הנגד הוא −Fstall·v/vFree, בלי זרם מהסוללה */
@@ -4883,17 +4885,17 @@ function drvWheel(duty,act,k,D){
   let Fm;
   if(duty==null) Fm=-D.Fstall*act/D.vFree;
   else { Fm=D.Fstall*(k*duty-act/D.vFree); Fm=Math.max(-D.Fstall*k,Math.min(D.Fstall*k,Fm)); }   // עקומת מומנט-מהירות
-  const loss=(1-DRV_ETA)*D.Fstall*act/D.vFree;
+  const loss=(1-D.eta)*D.Fstall*act/D.vFree;
   let F=Fm-loss, slip=false;
   if(Math.abs(F)>D.grip){ F=Math.sign(F)*D.grip; slip=true; }
   /* הזרם לפי המומנט שהמנוע נותן (בגלגל + ההפסד), חלקי Fstall — הזרם תלוי במומנט ולא במתח */
-  const amp=duty==null?0:(Math.abs(duty)>0.01||Math.abs(act)>0.01?DRV_I0:0)+P.driveAmp*Math.abs(F+loss)/Math.max(1e-6,D.Fstall);
+  const amp=duty==null?0:(Math.abs(duty)>0.01||Math.abs(act)>0.01?D.i0:0)+P.driveAmp*Math.abs(F+loss)/Math.max(1e-6,D.Fstall*(D.real?1:k));
   return {F,amp,slip};
 }
 /* מהירות מרבית בקו ישר: F=0 בעקומה עם ההפסד → v=k·vFree/(2−η), עם צניחת המתח מהזרם באותה מהירות */
 function drvTop(D){ let k=P.battV/12, v=0;
-  for(let i=0;i<3;i++){ v=k*D.vFree/(2-DRV_ETA); const a=D.n*drvWheel(1,v,k,D).amp; k=Math.max(6,P.battV-a*P.battR)/12; }
-  return k*D.vFree/(2-DRV_ETA); }
+  for(let i=0;i<3;i++){ v=k*D.vFree/(2-D.eta); const a=D.n*drvWheel(1,v,k,D).amp; k=Math.max(6,P.battV-a*P.battR)/12; }
+  return k*D.vFree/(2-D.eta); }
 /* ══════ שלדה — דינמיקה אמיתית ══════
    כל גלגל מקבל מומנט מעקומת המנוע במתח הרגעי, מוגבל באחיזה של הצמיג,
    והשלדה מואצת לפי המסה ומומנט ההתמד. המהירות והתאוצה הן תוצאה, לא פרמטר. */
