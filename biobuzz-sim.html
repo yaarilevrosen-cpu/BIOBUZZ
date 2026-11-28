@@ -4900,29 +4900,58 @@ function homeRobot(){
 /* ── v84: מודל ההנעה המשותף — driveStep, refreshChassis ושני המודלים החד־ממדיים של הכיול (calDrive1D, calTurn1D) ── */
 const DRV_I0=0.25;   /* זרם בלי עומס לכל מנוע הנעה, אמפר (גובילדה 5203 ב־12 וולט) */
 const DRV_ETA=0.85;  /* נצילות השלדה: הפסד צמיגי (מיסבים, גלילי המקנום, רצועות) של (1−η)·Fstall·v/vFree לגלגל.
-                        מוריד את המהירות המרבית לבערך 0.91·k·vFree, ולא נוגע בכוח הדחיפה מעמידה */
+                        מוריד את המהירות המרבית ל־k·vFree/(2−η), בערך 0.87·k·vFree, ולא נוגע בכוח הדחיפה מעמידה */
+/* v85: חיכוך קבוע בשלדה (מיסבים, רצועות, גלילים), מ׳/ש׳² של כל הרובוט — פועל נגד הכיוון של כל גלגל, בנסיעה ובבלימה.
+   ברובוט האמיתי בלבד. בגללו הרובוט נעצר ולא ״זוחל״ על כוח־הנגד של המנוע, וסטיק קטן מאוד לא מזיז אותו (כמו באמת) */
+const DRV_COUL=0.4;
+/* v85: עמידה בבלימה (brakeSub) ברובוט האמיתי — רק כמעט בעמידה (מתחת למהירות הזאת, מ׳/ש׳) או כשבוט דוחף אותו */
+const DRV_HOLD_V=0.05;
+/* v85: כוח ההנעה של הפריים (צירי העולם) — נקבע מחדש בכל תת־צעד של הפיזיקה, לא מצטבר. idle: אין פקודה מאף מקור.
+   tPhys: כמה זמן פיזיקה הפריים הזה באמת יצעד (תת־צעדים × 1/120) */
+const DRV={fx:0,fz:0,idle:false,tPhys:1/60,pw:false};
 /* הרובוט האמיתי של הקבוצה (בנייה real) — חלק מהתיקונים חלים רק עליו, כדי לא לשנות את הבנייות המובנות */
 function drvReal(){ try{ return !!(BLD&&!BLD.remote&&REAL&&REAL.B&&bldMe().real); }catch(e){ return false; } }
+/* v85: איך הסטיק מגיע למנועים ברובוט האמיתי. כמו בקוד טלאופ רגיל של FTC: setPower — חזקה פתוחה מהקינמטיקה של המקנום
+   (הגלגל הכי מהיר ב־1), בלי בקר מהירות. sim.drive_mode="velocity" בקובץ — בקר מהירות גם לנהג.
+   תוכנית שנוסעת לבד (הרצה, אוטונומי, סיוע) תמיד בבקר מהירות — היא מבקשת מהירות (כמו RoadRunner). src="auto" */
+function drvPowerMode(src){ return drvReal()&&src!=="auto"&&String((REAL.sim||{}).drive_mode||"").toLowerCase()!=="velocity"; }
 /* מקנום ו־X: הגלילים ב־45°, ולכן מכל גלגל נשאר בכל כיוון רק μN/√2.
    רק ברובוט האמיתי: הבנייות המובנות (והבדיקות של הדחיפה בבלימה, v72 R3) כוילו על μN המלא */
 function drvRoller(){ if(!drvReal()) return false; const d=bldMe().drive; return d==="mecanum"||d==="xdrive"; }
 /* תקציב הבלימה בתת־הצעדים (brakeSub), מ׳/ש׳²: גבול האחיזה ברובוט האמיתי; בבנייות המובנות — כמו קודם (0.9 מהתאוצה, לפחות 4),
    כדי שרובוט עומד בבלימה ימשיך לעמוד בדחיפה כמו שכויל */
 function drvTrac(){ return drvReal()?P.muWheel*G*(drvRoller()?Math.SQRT1_2:1):Math.max(4,(CH.aMax||8)*0.9); }
-/* תקציב הבלם בתת־הצעדים לפריים הזה: ברובוט האמיתי — מה שנשאר מגבול האחיזה אחרי מה שהמנועים כבר בלמו (סך הכול ≤ האחיזה).
-   בבנייות המובנות כמו קודם — v72 R3 (רובוט של 20 ק״ג בבלימה לא זז מדחיפה של בוט) כויל על הבלם המלא בנוסף לבקר */
+/* תקציב הבלם בתת־הצעדים (לשנייה של פיזיקה): ברובוט האמיתי — מה שנשאר מגבול האחיזה אחרי מה שהמנועים כבר בלמו (סך הכול ≤ האחיזה),
+   ושם הוא רק עמידה (DRV_HOLD_V). בבנייות המובנות כמו קודם — v72 R3 (רובוט של 20 ק״ג בבלימה לא זז מדחיפה של בוט) כויל על הבלם המלא בנוסף לבקר */
 function drvBrakeBud(){ return drvReal()?Math.max(0,drvTrac()-(CH.brkA||0)):drvTrac(); }
+/* v85: מומנט ההתמד סביב הציר האנכי ברובוט האמיתי, חלקי המסה (מ׳²): מהמסות והמיקומים של החלקים בקובץ, סביב מרכז הכובד
+   (sim.com_mm, ואם אין או שהוא מחוץ לבסיס הגלגלים — מרכז הכובד של החלקים). בלי מסות לחלקים — 0, ואז התיבה כמו קודם */
+function realKz2(d,wheel){
+  let M0=0, sx=0, sz=0; const ps=[], m4=new THREE.Matrix4();
+  for(const p of d.parts){ const pt=d.part_types[p.type]; const g=pt?+pt.mass_g_est||+pt.mass_g||0:0;
+    if(!(g>0)||!Array.isArray(p.pos)) continue; const m=g/1000, x=+p.pos[0]||0, z=+p.pos[2]||0;
+    const h=realHalf(pt); m4.makeRotationFromQuaternion(realQ(p.quat_wxyz)); const e=m4.elements;
+    const ex=Math.abs(e[0])*h[0]+Math.abs(e[4])*h[1]+Math.abs(e[8])*h[2], ez=Math.abs(e[2])*h[0]+Math.abs(e[6])*h[1]+Math.abs(e[10])*h[2];
+    ps.push([m,x,z,(4*ex*ex+4*ez*ez)/12]); M0+=m; sx+=m*x; sz+=m*z; }
+  if(M0<0.5||ps.length<4) return 0;
+  let cx=sx/M0, cz=sz/M0; const sim=d.sim||{}, cm=Array.isArray(sim.com_mm)?sim.com_mm.map(Number):null;
+  const sane=(x,z)=>!wheel||Math.abs(x-wheel.c[0])<=wheel.ly*1000&&Math.abs(z-wheel.c[1])<=wheel.lx*1000;
+  if(cm&&cm.length>=3&&isFinite(cm[0])&&isFinite(cm[2])&&sane(cm[0],cm[2])){ cx=cm[0]; cz=cm[2]; }
+  let I=0; for(const [m,x,z,own] of ps) I+=m*((x-cx)*(x-cx)+(z-cz)*(z-cz)+own);
+  const k2=I/M0/1e6; return isFinite(k2)&&k2>1e-4&&k2<0.1?k2:0;
+}
 function drvGeo(){
   const r=P.driveWD/2000, n=Math.max(1,P.nDrive), m=botMassKg();
   const wFree=P.driveRpm*2*Math.PI/60/P.driveGR, vFree=Math.max(1e-6,wFree*r);   // רד״ש בגלגל, מהירות חופשית של פני הגלגל
   const Tw=P.driveNm*P.driveGR, Fstall=Tw/r;                                       // מומנט וכוח עצירה בגלגל
   const rk=drvRoller()?Math.SQRT1_2:1, grip=P.muWheel*m*G/n*rk;                    // גבול אחיזה לגלגל
   /* זרועות הסיבוב: מרכזי הגלגלים מהקובץ ברובוט האמיתי, חצי המידות בשאר */
-  const W=drvReal()&&REAL.wheel?REAL.wheel:null, lx=W?W.lx:M(P.botW/2), ly=W?W.ly:M(P.botL/2);
-  const Iz=Math.max(1e-4,m*(M(P.botW)*M(P.botW)+M(P.botL)*M(P.botL))/12);
-  /* ההפסדים והזרם בלי עומס — ברובוט האמיתי. בבנייות המובנות כמו קודם: הירי בתנועה (צניחת המתח) והדחיפה כוילו על זה */
   const real=drvReal();
-  return {r,n,m,wFree,vFree,Tw,Fstall,rk,grip,lx,ly,L:lx+ly,Iz,real,eta:real?DRV_ETA:1,i0:real?DRV_I0:0};
+  const W=real&&REAL.wheel?REAL.wheel:null, lx=W?W.lx:M(P.botW/2), ly=W?W.ly:M(P.botL/2);
+  /* v85: ברובוט האמיתי — מומנט ההתמד מהמסות שבקובץ (REAL.kz2), בשאר: תיבה אחידה */
+  const Iz=Math.max(1e-4,real&&REAL.kz2>0?m*REAL.kz2:m*(M(P.botW)*M(P.botW)+M(P.botL)*M(P.botL))/12);
+  /* ההפסדים, החיכוך הקבוע והזרם בלי עומס — ברובוט האמיתי. בבנייות המובנות כמו קודם: הירי בתנועה (צניחת המתח) והדחיפה כוילו על זה */
+  return {r,n,m,wFree,vFree,Tw,Fstall,rk,grip,lx,ly,L:lx+ly,Iz,real,eta:real?DRV_ETA:1,i0:real?DRV_I0:0,fc:real?DRV_COUL*m/n:0};
 }
 /* כוח של גלגל אחד בכיוון הנסיעה שלו. act = מהירות פני הגלגל, k = מתח האוטובוס/12.
    duty=null — אפס הספק במצב BRAKE של גובילדה: המנוע מקוצר וכוח־הנגד הוא −Fstall·v/vFree, בלי זרם מהסוללה */
@@ -4930,17 +4959,29 @@ function drvWheel(duty,act,k,D){
   let Fm;
   if(duty==null) Fm=-D.Fstall*act/D.vFree;
   else { Fm=D.Fstall*(k*duty-act/D.vFree); Fm=Math.max(-D.Fstall*k,Math.min(D.Fstall*k,Fm)); }   // עקומת מומנט-מהירות
-  const loss=(1-D.eta)*D.Fstall*act/D.vFree;
+  /* הפסד צמיגי, ו־v85 ברובוט האמיתי גם חיכוך קבוע (DRV_COUL) — חלק סביב אפס כדי שלא ירעד */
+  const loss=(1-D.eta)*D.Fstall*act/D.vFree+(D.fc?D.fc*Math.tanh(act/0.02):0);
   let F=Fm-loss, slip=false;
   if(Math.abs(F)>D.grip){ F=Math.sign(F)*D.grip; slip=true; }
-  /* הזרם לפי המומנט שהמנוע נותן (בגלגל + ההפסד), חלקי Fstall — הזרם תלוי במומנט ולא במתח */
-  const amp=duty==null?0:(Math.abs(duty)>0.01||Math.abs(act)>0.01?D.i0:0)+P.driveAmp*Math.abs(F+loss)/Math.max(1e-6,D.Fstall*(D.real?1:k));
+  /* הזרם לפי המומנט שהמנוע נותן (בגלגל + ההפסד), חלקי Fstall — הזרם תלוי במומנט ולא במתח.
+     v85 ברובוט האמיתי: מהסוללה רק כשהמנוע דוחף לכיוון ההספק שלו (בלימה והחזרה לא נספרות), ובחלק של הזמן שה־PWM פתוח (|duty|) */
+  let amp=0;
+  if(duty!=null){ const i0=Math.abs(duty)>0.01||Math.abs(act)>0.01?D.i0:0;
+    if(D.real){ const im=P.driveAmp*(F+loss)/Math.max(1e-6,D.Fstall); amp=i0+Math.max(0,im*Math.sign(duty))*Math.min(1,Math.abs(duty)); }
+    else amp=i0+P.driveAmp*Math.abs(F+loss)/Math.max(1e-6,D.Fstall*k); }
   return {F,amp,slip};
 }
-/* מהירות מרבית בקו ישר: F=0 בעקומה עם ההפסד → v=k·vFree/(2−η), עם צניחת המתח מהזרם באותה מהירות */
-function drvTop(D){ let k=P.battV/12, v=0;
-  for(let i=0;i<3;i++){ v=k*D.vFree/(2-D.eta); const a=D.n*drvWheel(1,v,k,D).amp; k=Math.max(6,P.battV-a*P.battR)/12; }
-  return k*D.vFree/(2-D.eta); }
+/* בקר המהירות של גלגל: הזנה קדימה ועוד יחסי (P.drivekP), בתוך ±1.
+   v85 ברובוט האמיתי: ההזנה קדימה כוללת את ההפסדים (כמו kV ו־kStatic מכוילים) — אחרת הבקר היחסי נשאר כ־5% מתחת למהירות המבוקשת */
+function drvDutyV(des,act,k,D){
+  const ff=D.real?(des*(2-D.eta)/D.vFree+(D.fc/D.Fstall)*Math.tanh(des/0.02))/k:des/(D.vFree*k);
+  return Math.max(-1,Math.min(1,ff+P.drivekP*(des-act)/Math.max(0.2,D.vFree)));
+}
+/* מהירות מרבית בקו ישר בחזקה duty: F=0 בעקומה עם ההפסדים → v=(k·duty−fc/Fstall)·vFree/(2−η), עם צניחת המתח מהזרם באותה מהירות */
+function drvTop(D,duty){ duty=duty==null?1:duty; let k=P.battV/12, v=0;
+  const at=k=>Math.max(0,(k*duty-(D.fc||0)/D.Fstall)*D.vFree/(2-D.eta));
+  for(let i=0;i<(D.real?8:3);i++){ v=at(k); const a=D.n*drvWheel(duty,v,k,D).amp; k=Math.max(6,P.battV-a*P.battR)/12; }
+  return at(k); }
 /* ══════ שלדה — דינמיקה אמיתית ══════
    כל גלגל מקבל מומנט מעקומת המנוע במתח הרגעי, מוגבל באחיזה של הצמיג,
    והשלדה מואצת לפי המסה ומומנט ההתמד. המהירות והתאוצה הן תוצאה, לא פרמטר. */
@@ -4956,9 +4997,10 @@ function refreshChassis(){
   const sag=P.battV-Ist*P.battR;
   const vPhys=drvTop(D), se=Math.max(0.05,P.strafeEff||1);  // v84: עם ההפסד וצניחת המתח
   const vTop=Math.min(vPhys,P.speed);
-  // זמן חצייה של 12 רגל: האצה ואז מהירות קבועה
+  // זמן חצייה של 12 רגל: האצה ואז מהירות קבועה. v85 ברובוט האמיתי — אינטגרציה של אותו מודל גלגל כמו driveStep (calDrive1D),
+  // כי התאוצה יורדת עם המהירות (עקומת המנוע) ולא קבועה עד המהירות המרבית
   const d=144*IN, tA=vTop/Math.max(1e-6,aMax), dA=0.5*aMax*tA*tA;
-  const tCross=dA>=d?Math.sqrt(2*d/aMax):tA+(d-dA)/vTop;
+  const tCross=D.real?calDrive1D(144,false).t:dA>=d?Math.sqrt(2*d/aMax):tA+(d-dA)/vTop;
   const Iz=D.Iz;
   const wMax=Math.min(P.turn*Math.PI/180, vPhys/D.L);
   Object.assign(CH,{vMaxFwd:vPhys, vMaxSide:vPhys*se, aMax, tCross,
@@ -4976,7 +5018,7 @@ function refreshChassis(){
     row("זרם עצירה של כל ההנעה",fmt(Ist,1)+" אמפר")+
     row("מתח בעצירה מלאה",fmt(sag,2)+" וולט",sag<9?"bad":sag<11?"":"ok");
 }
-function driveStep(dt,cmdF,cmdR,cmdT){
+function driveStep(dt,cmdF,cmdR,cmdT,src){
   if(!botBody) return;
   if(REALM!=="open"&&compDriveFix()) refreshChassis();   /* 1.13: ערך לא חוקי שהגיע מכל מקום (קובץ, פרופיל, setP) — מתוקן לפני הנסיעה */
   if(!bldStrafe()) cmdR=0;          /* v61: שלדת טנק / 6 גלגלים לא זזה הצידה */
@@ -4993,22 +5035,31 @@ function driveStep(dt,cmdF,cmdR,cmdT){
   /* v84: בלי שום פקודה — המנועים לא נותנים פקודה. ברובוט האמיתי: אפס הספק במצב BRAKE (כמו הקוד של הקבוצה), לא בקר שנוסע לאחור
      עד גבול האחיזה. בבנייות המובנות הבקר נשאר (הדחיפה בבלימה כוילה עליו) */
   const real=drvReal(), idle=Math.abs(cmdF)<1e-4&&Math.abs(cmdR)<1e-4&&Math.abs(cmdT)<1e-4, brake=idle&&real;
+  /* v85: חזקה פתוחה (setPower) לנהג ברובוט האמיתי — ראו drvPowerMode */
+  const pw=!brake&&drvPowerMode(src);
+  DRV.idle=idle; DRV.pw=pw;
   // קינמטיקה הפוכה של מקנום: [FL,FR,BL,BR]
   const kin=(a,b,c)=>[a+b+c*L, a-b-c*L, a-b+c*L, a+b-c*L];
-  /* v84: ברובוט האמיתי — בסטרייף הגלגל מסתובב מהר יותר מהגוף (1/se), ולכן גם מהירות הסטרייף המרבית יורדת, לא רק הכוח.
-     בבנייות המובנות כמו קודם (הירי תוך סטרייף בבדיקות v74/v76 כויל על המהירות הזאת) */
+  /* v84/v85: ברובוט האמיתי — גלילי המקנום מחליקים בסטרייף: הגלגל מסתובב מהר מהגוף פי 1/se, אבל הכוח שהגלגל נותן עובר לגוף במלואו
+     (עד האחיזה). לכן באותה חזקה מהירות הסטרייף היא se מהמהירות קדימה, והכוח מעמידה (הדחיפה) כמו קדימה. ההפרש — חום בהחלקה.
+     פעם אחת בלבד: לא גם ×se על הכוח (קודם — se² על ההספק). אותו דבר בבלימה: כוח־הנגד מהגלגל, שמסתובב פי 1/se.
+     בבנייות המובנות כמו קודם: הגלגל במהירות הגוף והכוח ×se (הירי תוך סטרייף בבדיקות v74/v76 כויל על זה) */
   const ws=real?1/se:1;
   const des=kin(tF,tR*ws,tW), act=kin(vF,vR*ws,w);
-  // מתח זמין אחרי צניחה — נפתר באיטרציה אחת
-  let amp=0, F=[0,0,0,0];
+  /* חזקה לכל גלגל: הסטיק דרך הקינמטיקה, ואם גלגל עובר את 1 — כולם מוקטנים באותו יחס (כמו בקוד טלאופ) */
+  let pd=null;
+  if(pw){ pd=kin(cmdF,cmdR,cmdT/Math.max(1e-6,L)); const mx=Math.max(1,...pd.map(Math.abs)); pd=pd.map(v=>v/mx); }
+  // מתח זמין אחרי צניחה — נפתר באיטרציה אחת. v85 ברובוט האמיתי: מתחילים מהזרם של הפריים הקודם — אחרת הכוח חושב במתח
+  // של המעבר הראשון (זרם מוגזם), והמהירות המרבית יצאה 2% מתחת למה שבלוח השלדה
+  let amp=real?(CH.amp||0):0, F=[0,0,0,0];
   for(let pass=0;pass<2;pass++){
     const vb=Math.max(6,P.battV-amp*P.battR);
     const k=vb/12;                                  // המנוע מתכווץ ליניארית עם המתח
     amp=0;
     for(let i=0;i<4;i++){
       let duty=null;
-      if(!brake){ duty=des[i]/(vFree*k)+P.drivekP*(des[i]-act[i])/Math.max(0.2,vFree);
-        duty=Math.max(-1,Math.min(1,duty)); }
+      if(pw) duty=pd[i];
+      else if(!brake) duty=drvDutyV(des[i],act[i],k,D);
       const o=drvWheel(duty,act[i],k,D);
       if(o.slip) CH.slip=true;
       F[i]=o.F; amp+=o.amp;
@@ -5016,10 +5067,10 @@ function driveStep(dt,cmdF,cmdR,cmdT){
     amp*=n/4;
   }
   CH.amp=amp; CH.vBus=Math.max(6,P.battV-amp*P.battR);
-  CH.duty=des.map((d,i)=>+(d/vFree).toFixed(2)); CH.wheelV=act.map(v=>+v.toFixed(2));
+  CH.duty=pw?pd.map(d=>+d.toFixed(2)):des.map((d,i)=>+(d/vFree).toFixed(2)); CH.wheelV=act.map(v=>+v.toFixed(2));
   const scale=n/4;                                  // פחות מארבעה מנועים = פחות כוח
   let Ff=(F[0]+F[1]+F[2]+F[3])*scale;
-  let Fr=(F[0]-F[1]-F[2]+F[3])*scale*se;            // גלילי המקנום מפסידים בסטרייף
+  let Fr=(F[0]-F[1]-F[2]+F[3])*scale*(real?1:se);   // גלילי המקנום מפסידים בסטרייף (ברובוט האמיתי — במהירות, ראו ws)
   const Tq=(F[0]-F[1]+F[2]-F[3])*L*scale;
   /* ── פתרון חצי־מרומז ──
      אינטגרציית אוילר מפורשת עם בקר יחסי חזק מתקנת יתר על המידה בתוך צעד אחד:
@@ -5027,17 +5078,21 @@ function driveStep(dt,cmdF,cmdR,cmdT){
      את הרובוט במקום במאה הרץ. החסם למטה אומר שכוח הגלגלים יכול להביא את הגוף
      אל המהירות המבוקשת אבל לא מעבר לה בתוך צעד בודד — בדיוק כמו במציאות. */
   const noPast=(cur,next,tgt)=>((next-tgt)*(cur-tgt)<0?tgt:next);
-  const capF=(Fc,vCur,vTgt)=>{ const need=(vTgt-vCur)*m/Math.max(1e-4,dt);
+  /* v85: הכוח פועל לאורך זמן הפיזיקה של הפריים (DRV.tPhys), לא dt — ב־240 פריים לשנייה יש פריים בלי תת־צעד ופריים עם תת־צעד של 1/120 */
+  const tApp=DRV.tPhys>0?DRV.tPhys:dt;
+  const capF=(Fc,vCur,vTgt)=>{ const need=(vTgt-vCur)*m/Math.max(1e-4,tApp);
     return (Fc*need>0&&Math.abs(Fc)>Math.abs(need))?need:Fc; };
-  Ff=capF(Ff,vF,tF); Fr=capF(Fr,vR,tR);
+  if(!pw){ Ff=capF(Ff,vF,tF); Fr=capF(Fr,vR,tR); }   // בחזקה פתוחה אין מהירות מבוקשת (בבלימה: לא עוברים את האפס)
   /* v84: כמה בלימה המנועים כבר נתנו — הבלם שבתת־הצעדים (brakeSub) משלים רק עד גבול האחיזה, לא מוסיף עליו */
   { const sp0=Math.hypot(vF,vR); CH.brkA=idle&&sp0>1e-6?Math.max(0,-(Ff*vF+Fr*vR)/sp0)/m:0; }   // רק מה שמאט את התנועה
-  // כוח בצירי העולם
-  botBody.force.x+=Ff*f.x+Fr*rg.x;
-  botBody.force.z+=Ff*f.z+Fr*rg.z;
+  /* כוח בצירי העולם. v85: לא מוסיפים ל־botBody.force — תת־הצעדים קובעים אותו מחדש בכל תת־צעד מהערך האחרון (DRV),
+     ופריים בלי תת־צעד לא משאיר כוח שמצטבר לפריים הבא (קודם: תאוצה כפולה ב־240 פריים לשנייה) */
+  DRV.fx=Ff*f.x+Fr*rg.x;
+  DRV.fz=Ff*f.z+Fr*rg.z;
   let nw=w+Tq/Iz*dt;
-  nw*=Math.exp(-dt*2.2);                            // גרירת הגלגלים סביב הציר האנכי
-  nw=noPast(w,nw,tW);
+  /* גרירת הגלגלים סביב הציר האנכי — בבנייות המובנות. ברובוט האמיתי ההפסדים כבר בתוך הגלגל (η והחיכוך הקבוע), לא פעמיים */
+  if(!real) nw*=Math.exp(-dt*2.2);
+  if(!pw) nw=noPast(w,nw,tW);
   const wLim=P.turn*Math.PI/180;
   nw=Math.max(-wLim,Math.min(wLim,nw));
   // אזור מת: בלי פקודת סיבוב שארית זעירה מתאפסת, אחרת הרובוט רוטט בלי סוף
@@ -6411,14 +6466,15 @@ function calDrive1D(dIn,strafe,o){
   o=o||{}; const mu=o.mu!=null?o.mu:P.muWheel, se=o.se!=null?o.se:P.strafeEff, vCap=o.v!=null?o.v:P.speed;
   const D=Object.assign({},drvGeo()), n=D.n, m=D.m, vFree=D.vFree;   /* v84: אותו מודל גלגל כמו driveStep (drvWheel) */
   D.grip=mu*m*G/n*D.rk; const d=M(dIn), dt=1/240, ws=strafe&&drvReal()?1/Math.max(0.05,se):1;   // ברובוט האמיתי: בסטרייף הגלגל מהיר מהגוף פי 1/se (כמו driveStep)
+  const pw=drvPowerMode(o.src);   /* v85: סטיק מלא בחזקה פתוחה (כמו driveStep לנהג) — בלי בקר מהירות */
   let v=0,x=0,t=0,amp=0,vTop=0;
   while(x<d&&t<20){
     let Fi=0;
     for(let pass=0;pass<2;pass++){ const k=Math.max(6,P.battV-amp*P.battR)/12, des=vCap*ws, act=v*ws;
-      let duty=des/(vFree*k)+P.drivekP*(des-act)/Math.max(0.2,vFree); duty=Math.max(-1,Math.min(1,duty));
+      const duty=pw?1:drvDutyV(des,act,k,D);
       const o=drvWheel(duty,act,k,D); Fi=o.F; amp=n*o.amp; }
-    let F=4*Fi*(n/4)*(strafe?se:1);
-    const need=(vCap-v)*m/dt; if(F*need>0&&Math.abs(F)>Math.abs(need)) F=need;
+    let F=4*Fi*(n/4)*(strafe&&!D.real?se:1);   // v85: ברובוט האמיתי הסטרייף רק במהירות הגלגל (ws), כמו driveStep
+    const need=(vCap-v)*m/dt; if(!pw&&F*need>0&&Math.abs(F)>Math.abs(need)) F=need;
     v+=F/m*dt; if(v>vCap*1.05) v=vCap*1.05; x+=v*dt; t+=dt; if(v>vTop) vTop=v; }
   return {t:+t.toFixed(3), vTop};
 }
@@ -6427,10 +6483,11 @@ function calDriveVfree(){ return P.driveRpm*2*Math.PI/60/P.driveGR*P.driveWD/200
 function calTurn1D(turnDeg){
   const D=drvGeo(), n=D.n, L=D.L, Iz=D.Iz, vFree=D.vFree;   /* v84: אותו מודל גלגל וזרועות כמו driveStep */
   const tW=(turnDeg!=null?turnDeg:P.turn)*Math.PI/180, dt=1/240; let w=0,a=0,t=0,amp=0;
+  const pw=drvPowerMode();   /* v85: כמו driveStep — לנהג ברובוט האמיתי חזקה מלאה, ובלי הגרירה הנוספת (ההפסדים בגלגל) */
   while(a<2*Math.PI&&t<20){ const k=Math.max(6,P.battV-amp*P.battR)/12, des=tW*L, act=w*L;
-    let duty=des/(vFree*k)+P.drivekP*(des-act)/Math.max(0.2,vFree); duty=Math.max(-1,Math.min(1,duty));
+    const duty=pw?1:drvDutyV(des,act,k,D);
     const o=drvWheel(duty,act,k,D), Fi=o.F; amp=n*o.amp;
-    let nw=w+4*Fi*L*(n/4)/Iz*dt; nw*=Math.exp(-dt*2.2); if((nw-tW)*(w-tW)<0) nw=tW; nw=Math.min(nw,tW);
+    let nw=w+4*Fi*L*(n/4)/Iz*dt; if(!D.real) nw*=Math.exp(-dt*2.2); if(!pw&&(nw-tW)*(w-tW)<0) nw=tW; nw=Math.min(nw,tW);
     w=nw; a+=w*dt; t+=dt; }
   return +t.toFixed(3);
 }
@@ -7495,9 +7552,17 @@ function humBraked(b){
 /* 1.12.5: חיכוך בלימה בתת־צעד: מורידים מהמהירות עד גמר התקציב של הפריים, ומחזירים את המיקום בהתאם */
 function brakeSub(q,h){
   const v=q.b.velocity, sp=Math.hypot(v.x,v.z); if(sp<1e-9||q.bud<=0) return;
+  /* v85: ברובוט האמיתי (hold) — רק עמידה: כמעט עומד, או שרובוט אחר דוחף אותו. בנסיעה הבלימה כולה של המנועים */
+  if(q.hold&&sp>=DRV_HOLD_V&&!drvPushed(q.b)) return;
   const r=Math.min(sp,q.bud); q.bud-=r;
   const dx=v.x/sp*r, dz=v.z/sp*r;
   v.x-=dx; v.z-=dz; q.b.position.x-=dx*h; q.b.position.z-=dz*h;
+}
+/* v85: הגוף במגע עם רובוט אחר (בוט או רובוט בשליטת אדם) — דחיפה, לא נסיעה */
+function drvPushed(body){
+  for(const c of world.contacts){ const o=c.bi===body?c.bj:(c.bj===body?c.bi:null); if(!o) continue;
+    for(const q of BOTS) if(q.body===o) return true; }
+  return false;
 }
 function botPushedByHuman(b){
   /* v70: באוטונומי אף אדם לא נוהג — גם הרובוט שלי מריץ תוכנית. בלי זה הרובוט שלי, בדרך לעמדת הירי ליד
@@ -13654,14 +13719,14 @@ function stepSim(dt){
     else asCmd=assistCmd(dt);
   }
   /* בספירה ובשמונה שניות המעבר הפקדים נעולים — בדיוק כמו במגרש */
-  let matchCmd=null;
+  let matchCmd=null, cmdSrc="drv";   /* v85: מי נוהג — נהג (סטיק, מעבדה) או תוכנית שנוסעת לבד ("auto", בבקר מהירות) */
   if(MATCH.cd>0||MATCH.locked){ matchCmd={f:0,r:0,turn:0}; assistStop(); }
-  else if(MATCH.on&&MATCH.phase==="AUTO"){ matchCmd=myAutoStep(dt); assistStop(); }
+  else if(MATCH.on&&MATCH.phase==="AUTO"){ matchCmd=myAutoStep(dt); cmdSrc="auto"; assistStop(); }
   /* הרצה מחוץ למאץ׳ (מסלול, הקלטה, הדגמה): נגיעה בסטיק עוצרת — כמו הסיוע */
   if(RUN.on&&RUN.src==="match"&&!(MATCH.on&&MATCH.phase==="AUTO")) runStop("סוף האוטונומי",true);
   if(!matchCmd&&RUN.on&&RUN.src!=="match"){
     if(dr>0.06||Math.abs(kt)>0.06) runStop("בוטל ידנית",false);
-    else matchCmd=runCmd(dt);
+    else { matchCmd=runCmd(dt); cmdSrc="auto"; }
   }
   if(!matchCmd&&typeof LAB!=="undefined"&&LAB&&LAB.cmd) matchCmd=LAB.cmd(dt);   /* v83: מעבדת ההחלטות נוהגת בתרחישים */
   const f=_sF.set(Math.sin(bot.yaw),0,Math.cos(bot.yaw)),rgt=_sR.set(-f.z,0,f.x);   // forward × up = ימין (v63: בלי הקצאה)
@@ -13686,9 +13751,11 @@ function stepSim(dt){
   /* v63: הכוונה האמיתית של הרובוט (גם כשהאוטונומי או הסיוע נוהגים) — לזיהוי הצמדה (G421) */
   { const ac=faultFrozen()?{f:0,r:0}:(matchCmd||asCmd), w=bot.cmdAct||(bot.cmdAct={x:0,z:0});
     if(ac){ w.x=f.x*ac.f+rgt.x*ac.r; w.z=f.z*ac.f+rgt.z*ac.r; } else { w.x=bot.cmdW.x; w.z=bot.cmdW.z; } }
+  /* v85: כמה זמן פיזיקה הפריים הזה יצעד — אותו חשבון כמו בתת־הצעדים למטה (הכוח של driveStep פועל לאורך הזמן הזה) */
+  { const h=1/120, n=Math.min(Math.ceil(dt*120)+1,Math.floor((physAcc+dt*(slow?.22:1))/h+1e-9)); DRV.tPhys=n*h; }
   if(faultFrozen()) driveStep(dt,0,0,0);                 /* תקלה: המקלט מנותק — הרובוט עוצר */
-  else if(matchCmd) driveStep(dt,matchCmd.f,matchCmd.r,matchCmd.turn);
-  else if(asCmd) driveStep(dt,asCmd.f,asCmd.r,asCmd.turn);
+  else if(matchCmd) driveStep(dt,matchCmd.f,matchCmd.r,matchCmd.turn,cmdSrc);
+  else if(asCmd) driveStep(dt,asCmd.f,asCmd.r,asCmd.turn,"auto");
   else if(driverLocked()) driveStep(dt,0,0,0);      /* v66: שלט מנותק — ספירה, מעבר, ואחרי הצפירה עד שסוגרים את ההודעה */
   else driveStep(dt,cmdFwd,cmdRight,turnCmd);
   botBody.quaternion.setFromAxisAngle(upV,bot.yaw);
@@ -13790,20 +13857,25 @@ function stepSim(dt){
       const n=Math.min(Math.ceil(dt*120)+1,Math.floor(physAcc/h+1e-9));
       /* v64: cannon מאפס כוחות אחרי כל תת־צעד — כוח ההנעה שלנו פעל רק בתת־הצעד הראשון (חצי כוח),
          ולכן כל בוט דחף אותנו. מחזירים אותו לכל תת־צעד (הכדורים נשארים כמו שכוילו) */
-      const bfx=botBody?botBody.force.x:0, bfz=botBody?botBody.force.z:0;
+      /* v85: הכוח נקבע (=) בכל תת־צעד — כוח ההנעה האחרון (DRV) ועוד מה שנוסף לגוף בפריים הזה. בלי תת־צעד (n=0) — מתאפס */
+      const bfx=botBody?botBody.force.x+DRV.fx:0, bfz=botBody?botBody.force.z+DRV.fz:0, tP=n*h;
       /* 1.12.5: בלם בסגנון חיכוך בתוך תת־הצעדים — לרובוט שלי כשהמנועים בבלימה, ולרובוט בשליטת אדם בלי פקודה.
          תקציב של μ·g·dt לפריים: דחיפה קטנה ממנו נבלעת (גם המיקום מוחזר — אחרת הפותר מזיז את הגוף בתוך הצעד
          והבלימה אחרי הצעד מאוחרת), דחיפה חזקה ממנו (דוחף כבד/חזק יותר) מזיזה, ודחיפת שחרור מהפיזיקה לא מעיפה */
-      const BRK=[];
-      if(botBody&&myBraked(dr,kt)) BRK.push({b:botBody,bud:drvBrakeBud()*dt});   /* v84: ברובוט האמיתי הבלימה לא נספרת פעמיים (drvBrakeBud) */
-      for(const ob of BOTS){ ob.brkSub=false; if(ob.on&&ob.body&&humBraked(ob)){ ob.brkSub=true; BRK.push({b:ob.body,bud:aiAMax(ob)*dt}); } }
-      for(let i=0;i<n;i++){ if(i>0&&botBody){ botBody.force.x+=bfx; botBody.force.z+=bfz; } ballAero(); wallGuardPre(); world.internalStep(h); wallGuardPost();
+      /* v85: התקציב לפי זמן הפיזיקה שבאמת נצעד (n·h), לא dt — אחרת פריים בלי תת־צעד מאבד אותו.
+         ברובוט האמיתי: אותו כלל לכל מי שנוהג (נהג, מעבדה, הרצה, אוטונומי) — הבלימה היא של המנועים (BRAKE והחיכוך, ב־drvWheel),
+         ו־brakeSub רק מחזיק אותו במקום (hold) */
+      const BRK=[], realB=drvReal();
+      if(botBody&&(realB?DRV.idle:myBraked(dr,kt))) BRK.push({b:botBody,bud:drvBrakeBud()*tP,hold:realB});   /* v84: ברובוט האמיתי הבלימה לא נספרת פעמיים (drvBrakeBud) */
+      for(const ob of BOTS){ ob.brkSub=false; if(ob.on&&ob.body&&humBraked(ob)){ ob.brkSub=true; BRK.push({b:ob.body,bud:aiAMax(ob)*tP}); } }
+      for(let i=0;i<n;i++){ if(botBody){ botBody.force.x=bfx; botBody.force.z=bfz; } ballAero(); wallGuardPre(); world.internalStep(h); wallGuardPost();
         for(const q of BRK) brakeSub(q,h); }
+      if(!n&&botBody){ botBody.force.x=0; botBody.force.z=0; }
       physAcc=Math.max(0,Math.min(h,physAcc-n*h)); }
     botBody.position.y=0; botBody.velocity.y=0;   // נעילת גובה אחרי הצעד
     /* שלדת מקנום עם מנועים עצורים לא מחליקה מדחיפה של מכשול —
        בלי זה דחיפת שחרור מהפיזיקה מעיפה את הרובוט חצי מטר אחורה */
-    if(myBraked(dr,kt)){
+    if(drvReal()?DRV.idle:myBraked(dr,kt)){
       /* עצירה בבלימה: המהירות יורדת בקצב שהאחיזה מרשה (בערך 0.15–0.25 שנ׳ ממהירות מלאה),
          לא בבת אחת. דחיפה של מכשול עדיין נבלמת באותו קצב ולא מעיפה את הרובוט */
       /* רק התנועה של הרובוט עצמו דועכת; דחיפה מבחוץ לא מזיזה רובוט עם מנועים בבלימה,
@@ -16632,6 +16704,7 @@ window.__sim={
   get TOG(){return TOG}, get PADT(){return PADT}, padKind, get TIPS(){return TIPS},
   get VPAD(){return VPAD}, vpadApply, vpadTick, vpadDrop, vpadFresh, refreshVpad,
   get PAD(){return PAD}, get touch(){return touch},
+  drvTopAt:d=>drvTop(drvGeo(),d), get DRV(){return DRV}, drvGeo:()=>drvGeo(), DRV_COUL, DRV_HOLD_V,   /* v85: מודל ההנעה — לבדיקות */
   get renderer(){return renderer}, get camera(){return camera}, get sun(){return sun},
   get QUAL(){return QUAL}, get QLEVELS(){return QLEVELS}, qualSet, applyQual, sceneTris, qualStep,
   get NAV(){return NAV}, navPlan, navDist, navState, navAim, navDyn, navStatic,
@@ -21750,7 +21823,7 @@ function realDerive(d){
     ramp.warn=realRampSweep(ramp,ramp.corners); }
   const ff=sim.from_flower;
   const flowerMode=ramp?(ff===false||ff==="none"?"none":ff==="direct"||ff==="intake"?"direct":ramp.flower?"ramp":"none"):(ff===true||ff==="direct"||ff==="intake"?"direct":"none");
-  return {B:Bf,over:o,mass:mass?cl(mass,4,20):0,shift,boxOff,wheel,sim,hw,ramp,flowerMode,spinK,exitP,info:{IM,TM,im,tm,vIn,vTr,rollD,beltMm,rIn,rTr,reach:+inch(reach).toFixed(2),throatMm:Math.round(throat)}};
+  return {B:Bf,over:o,mass:mass?cl(mass,4,20):0,shift,boxOff,wheel,kz2:realKz2(d,wheel),sim,hw,ramp,flowerMode,spinK,exitP,info:{IM,TM,im,tm,vIn,vTr,rollD,beltMm,rIn,rTr,reach:+inch(reach).toFixed(2),throatMm:Math.round(throat)}};
 }
 /* ── המודל ── */
 /* צבעים של חלקים שקופים (פוליקרבונט) — לפי החומר שבקובץ */
