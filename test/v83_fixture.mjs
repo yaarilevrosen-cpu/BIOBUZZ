@@ -5,7 +5,7 @@ export function fakeRobotFull(over={}){
   d.version=5;
   d.sim={exit_mm:[-200,230,0],exit_deg:52,exit_dir_deg:0,balls:"pollen",
     shooter_motor_free_rpm:8000,shooter_motor_stall_nm:0.2,shooter_motors:3,shooter_ratio:"1:1",
-    flywheel_mass_kg:0.5,flywheel_inertia_kgm2:0.0013,shot_rpm:null,slip:null,recovery_s:null,feed_s:null,volley_max:3,spinup_s:null,aim:"robot",
+    flywheel_mass_kg:1.5,flywheel_inertia_kgm2:0.0013,shot_rpm:null,slip:null,recovery_s:null,feed_s:null,volley_max:3,spinup_s:null,aim:"robot",
     intake_side:"front",intake_width_mm:300,intake_reach_mm:null,intake_axle_h_mm:75,intake_gap_mm:115,intake_time_s:null,intake_rpm:null,
     capacity:3,full_behavior:"block",from_floor:true,from_flower:"ramp",from_loading:true,
     intake_ratio:"1:1",transfer_ratio:"1:1",transfer_motor_options:[312,1150],

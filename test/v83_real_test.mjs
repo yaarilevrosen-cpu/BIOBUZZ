@@ -16,7 +16,7 @@ const r=await page.evaluate(async([d,g])=>{ localStorage.removeItem("bbReal1"); 
     cap:__sim.bldCapMe(),info:R.info,ramp:R.ramp&&{t:R.ramp.t,stow:R.ramp.stow,src:R.ramp.src},ang:R.rampAng,hw:R.hw,piv:R.rampPiv.length,mouth:__sim.bldMouths?null:null}; },[D,G]);
 ok(r.P.freeRpm===8000&&r.P.stallNm===0.2&&r.P.nMot===3,'מנועי הירי מהקובץ');
 const I=r.P.flyMass*2*Math.pow(r.P.wheelD/2000,2)*r.P.flyK;
-ok(near(r.P.flyMass,0.25,0.001)&&near(I,0.0013,0.00002),'מה שמסתובב בירי: המסה וה־I של הקובץ ('+r.P.flyMass+', I='+I.toFixed(5)+')');
+ok(near(r.P.flyMass,0.75,0.001)&&near(I,0.0013,0.00002),'מה שמסתובב בירי: המסה וה־I של הקובץ ('+r.P.flyMass+', I='+I.toFixed(5)+')');
 ok(near(r.P.intakeH,2.95)&&near(r.P.intakeGap,4.53)&&near(r.hw,5.91),'איסוף: גובה, פער גרון ורוחב מהקובץ');
 ok(r.cap===3,'קיבולת מהקובץ (3)');
 ok(r.P.driveRpm===223&&r.P.driveNm===2.4&&r.P.driveAmp===14&&r.P.nDrive===4&&r.P.driveWD===128,'הנעה: מנוע, מומנט, זרם, מספר מנועים וגלגל');
