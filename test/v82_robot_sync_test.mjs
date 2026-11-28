@@ -30,6 +30,8 @@ s.rpc=async(fn,a)=>{ calls.push(['rpc',fn,a]);
   if(fn==='bb_team_robot_clear'){ srv=null; return null; } };
 const store={}; s.robotUpload=async(p,b,m)=>{ calls.push(['up',m,p]); if(m==='DELETE') delete store[p]; else store[p]=b; return {}; };
 s.robotDownload=async p=>{ calls.push(['down',p]); return store[p]; };
+/* v86: רשימת הקבצים בתיקייה של הקבוצה באחסון */
+s.robotList=async()=>{ calls.push(['list']); return Object.keys(store).filter(k=>k.startsWith(T+'/')); };
 
 // העלאה — רק הבעלים
 s.team.team.owner=V;
@@ -54,6 +56,24 @@ ok(r.ok&&calls.some(c=>c[0]==='up'&&c[1]==='DELETE'&&c[2]===T+'/robot-v3.glb'),'
 s.robot=Object.assign({},s.robot,{path:T+'/robot-v1.glb'});
 calls.length=0; r=await s.robotPush(JSON.stringify(Object.assign({},D,{version:4})),G);
 ok(r.ok&&!calls.some(c=>c[0]==='up'&&c[1]==='DELETE'),'אותה גרסה בשרת — לא מוחקים כלום, גם כשהמטמון מצביע על קובץ אחר');
+// v86: שגיאה בקריאת הנתיב שבשרת — לא נחשבת ״אין קובץ ישן״; אחרי העלאה מוצלחת כל מודל אחר בתיקייה נמחק
+{ const rp=s.rpc, cw0=console.warn, warns=[]; console.warn=(...a)=>warns.push(a.join(' '));
+  store[T+'/robot-v1.glb']=G; store[T+'/robot-v2.glb']=G;
+  let first=true; s.rpc=async(fn,a)=>{ if(fn==='bb_team_robot_get'&&first){ first=false; const e=new Error('network down'); e.status=0; throw e; } return rp(fn,a); };
+  try{ const p0=await s.robotSrvPath(); ok(p0===null&&warns.some(w=>/robotSrvPath/.test(w)),'robotSrvPath: שגיאה → null (לא ״אין קובץ״), ונרשמת ביומן');
+    first=true; calls.length=0; r=await s.robotPush(JSON.stringify(Object.assign({},D,{version:8})),G);
+    const dels=calls.filter(c=>c[0]==='up'&&c[1]==='DELETE').map(c=>c[2]).sort();
+    ok(r.ok&&dels.join()===[T+'/robot-v1.glb',T+'/robot-v2.glb',T+'/robot-v4.glb'].join()&&Object.keys(store).filter(k=>k.startsWith(T+'/')).join()===T+'/robot-v8.glb',
+      'אחרי העלאה: כל המודלים הישנים בתיקייה נמחקים, רק החדש נשאר ('+dels.map(x=>x.split('/')[1]).join(', ')+')');
+    /* רשימה שנכשלת — ההעלאה עדיין מצליחה */
+    const rl=s.robotList; s.robotList=async()=>{ throw new Error('list failed'); }; warns.length=0;
+    r=await s.robotPush(JSON.stringify(Object.assign({},D,{version:9})),G); s.robotList=rl;
+    ok(r.ok&&warns.some(w=>/robotList/.test(w)),'הרשימה נכשלת — ההעלאה מצליחה, והשגיאה ביומן');
+    /* חבר רגיל לא מוחק */
+    s.team.team.owner=V; calls.length=0; const n=await s.robotPrune(null); s.team.team.owner=U;
+    ok(n===0&&!calls.length,'ניקוי — רק הבעלים');
+  } finally { s.rpc=rp; console.warn=cw0; }
+  await s.robotPush(JSON.stringify(Object.assign({},D,{version:4})),G); ok(Object.keys(store).filter(k=>k.startsWith(T+'/')).join()===T+'/robot-v4.glb','(חזרה לגרסה 4)'); }
 // v83: גודל הנתונים נבדק בבתים לפני ההעלאה (עברית = שני בתים לתו)
 calls.length=0; r=await s.robotPush(JSON.stringify(Object.assign({},D,{version:4,notes:['א'.repeat(300*1024)]})),G);
 ok(!r.ok&&/גדול מדי/.test(r.why)&&!calls.some(c=>c[0]==='up'),'נתונים מעל 512 ק״ב בבתים — לא מעלים את המודל ('+(r.why||'')+')');

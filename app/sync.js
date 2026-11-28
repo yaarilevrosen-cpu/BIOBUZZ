@@ -936,11 +936,41 @@ class Sync {
     const tok = await this.token();
     try { return await go(tok); } catch (e) { if (e.status !== 401 || !this.sess) throw e; return go(await this.token(true)); }
   }
-  /* v83: הנתיב של המודל שבשרת עכשיו (לא מהמטמון — הוא יכול להיות ישן או חסר). לא ידוע — ריק */
+  /* v83: הנתיב של המודל שבשרת עכשיו (לא מהמטמון — הוא יכול להיות ישן או חסר). אין מודל — ריק.
+     v86: שגיאה (רשת, שרת) — null, לא ״אין קובץ ישן״: לא מוחקים לפיה, רק רושמים ביומן. הניקוי אחרי ההעלאה (robotPrune) תופס את מה שנשאר */
   async robotSrvPath() {
     try { const d = await this.rpc("bb_team_robot_get");
       return d && typeof d === "object" && d.team === this.team.id && robotPathOk(d.path, this.team.id) ? d.path : ""; }
-    catch (e) { return ""; }
+    catch (e) { console.warn("[robot] robotSrvPath:", e && e.message || e); return null; }
+  }
+  /* v86: כל המודלים בתיקייה של הקבוצה באחסון (רק robot-v<n>.glb) */
+  async robotList() {
+    const team = this.team && this.team.id; if (!team) return [];
+    const go = async tok => {
+      const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 30000);
+      try {
+        const r = await fetch(this.cloud.url + "/storage/v1/object/list/team-robots",
+          { method: "POST", headers: { apikey: this.cloud.key, Authorization: "Bearer " + tok, "Content-Type": "application/json" },
+            body: JSON.stringify({ prefix: team, limit: 1000, offset: 0 }), signal: ctl.signal });
+        const txt = await r.text(); let j = null; try { j = txt ? JSON.parse(txt) : null; } catch (e) { j = txt; }
+        if (!r.ok) { const e = new Error(j && (j.message || j.error) || "HTTP " + r.status); e.status = r.status; throw e; }
+        return Array.isArray(j) ? j : [];
+      } catch (e) { if (e.name === "AbortError") throw new Error("timeout"); throw e; }
+      finally { clearTimeout(tm); }
+    };
+    const tok = await this.token();
+    let a; try { a = await go(tok); } catch (e) { if (e.status !== 401 || !this.sess) throw e; a = await go(await this.token(true)); }
+    return a.map(o => o && typeof o.name === "string" ? (o.name.indexOf("/") >= 0 ? o.name : team + "/" + o.name) : "").filter(p => robotPathOk(p, team));
+  }
+  /* v86: אחרי העלאה מוצלחת — מוחקים כל מודל אחר של הקבוצה (גרסאות ישנות שנשארו כשמחיקה קודמת נכשלה). רק הבעלים; שגיאה — ביומן בלבד */
+  async robotPrune(keep) {
+    const t = this.team && this.team.team;
+    if (!t || t.owner !== this.uid() || !this.team.id) return 0;
+    let list = []; try { list = await this.robotList(); } catch (e) { console.warn("[robot] robotList:", e && e.message || e); return 0; }
+    let n = 0;
+    for (const p of list) { if (p === keep || !robotPathOk(p, this.team.id)) continue;
+      try { await this.robotUpload(p, null, "DELETE"); n++; } catch (e) { console.warn("[robot] delete old model:", e && e.message || e); } }
+    return n;
   }
   /* רק הבעלים של הקבוצה. json = הטקסט של robot-apollo9662.json, glb = הקובץ (Buffer) */
   async robotPush(json, glb) {
@@ -959,7 +989,8 @@ class Sync {
       await this.robotUpload(p, glb, "POST");
       const d = await this.rpc("bb_team_robot_set", { p_ver: chk.ver, p_data: chk.data, p_path: p, p_size: glb.length });
       this.robotSrv = true;
-      if (old && old !== p && robotPathOk(old, this.team.id)) { try { await this.robotUpload(old, null, "DELETE"); } catch (e) {} }
+      if (old && old !== p && robotPathOk(old, this.team.id)) { try { await this.robotUpload(old, null, "DELETE"); } catch (e) { console.warn("[robot] delete old model:", e && e.message || e); } }
+      await this.robotPrune(p);
       this.robotSave(d && d.ver ? d : { team: this.team.id, ver: chk.ver, path: p, size: glb.length, updated_at: new Date().toISOString(), data: chk.data }, glb);
       return { ok: true, ver: chk.ver, parts: chk.parts, robot: this.robotState() };
     } catch (e) { return { ok: false, why: robotWhy(e), missing: noFn(e) || /bucket not found/i.test(String(e.message)) }; }
@@ -970,8 +1001,9 @@ class Sync {
     if (!t || t.owner !== this.uid()) return { ok: false, why: "רק מי שפתח את הקבוצה מוחק את הרובוט" };
     try {
       const old = await this.robotSrvPath();
-      if (old && robotPathOk(old, this.team.id)) { try { await this.robotUpload(old, null, "DELETE"); } catch (e) {} }
+      if (old && robotPathOk(old, this.team.id)) { try { await this.robotUpload(old, null, "DELETE"); } catch (e) { console.warn("[robot] delete model:", e && e.message || e); } }
       await this.rpc("bb_team_robot_clear");
+      await this.robotPrune(null);   /* v86: וגם כל מה שנשאר בתיקייה */
       this.robotWipe(); return { ok: true, robot: this.robotState() };
     } catch (e) { return { ok: false, why: robotWhy(e) }; }
   }

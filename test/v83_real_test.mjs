@@ -35,7 +35,7 @@ const cmp=await page.evaluate(()=>{ const P=__sim.P, o={a:{F:P.intakeF,feed:P.fe
   __sim.realOptSet("im",1150); __sim.realOptSet("tm",1150); o.b={F:P.intakeF,feed:P.feedTime};
   o.saved=localStorage.getItem("bbReal1"); __sim.realOptSet("im",999); o.bad=__sim.REAL.opt.im; return o; });
 ok(cmp.b.F>cmp.a.F*1.8&&cmp.b.feed<cmp.a.feed,'1150 מושך חזק יותר ומזין מהר יותר ('+cmp.a.F+'→'+cmp.b.F+', '+cmp.a.feed+'→'+cmp.b.feed+')');
-ok(/"im":1150/.test(cmp.saved)&&!/part|apollo/.test(cmp.saved),'רק הבחירה נשמרת');
+ok(cmp.saved==='{"ii":1,"ti":1}'&&!/part|apollo|1150|312|435/.test(cmp.saved),'רק הבחירה נשמרת — המקום ברשימה, לא הסל״ד ('+cmp.saved+')');
 ok(cmp.bad===1150,'ערך שלא ברשימה לא נבחר');
 const gar=await page.evaluate(()=>__sim.realGarHTML());
 ok(/מנוע האיסוף/.test(gar)&&/1150/.test(gar)&&/רמפת הפרח/.test(gar),'במוסך: הבחירה והמספרים');
@@ -149,12 +149,12 @@ const rt=await page.evaluate(([d0])=>{ const S=__sim, cp=o=>JSON.parse(JSON.stri
   const ra=S.realDerive(a);
   const b=cp(d0); delete b.sim.intake_ratio;
   b.part_types.pulley_18T_m={system:"איסוף",what:"גלגלת 18 שיניים HTD5 למנוע",shape:{type:"cylinder",diameter:33,length:10,axis_local:"z"},motion:{type:"rotation",range_deg:"רציף"}};
-  b.part_types.pulley_24T={system:"איסוף",what:"גלגלת על ציר האיסוף",shape:{type:"cylinder",diameter:38,length:10,axis_local:"z"},motion:{type:"rotation",range_deg:"רציף"}};
+  b.part_types.pulley_30T={system:"איסוף",what:"גלגלת על ציר האיסוף",shape:{type:"cylinder",diameter:38,length:10,axis_local:"z"},motion:{type:"rotation",range_deg:"רציף"}};
   const rb=S.realDerive(b); const c=cp(d0); delete c.sim.intake_ratio; const rc=S.realDerive(c);
   /* בלי רמפה ובלי from_flower=true — אין איסוף מהפרח */
   const e=cp(d0); delete e.sim.ramp_axis; e.sim.from_flower=null; const re=S.realDerive(e);
   return {rIn:ra.info.rIn,gr:ra.over.driveGRabs,sr:ra.over.ratio,pitch:ra.over.camPitch,rInT:rb.info.rIn,rIn1:rc.info.rIn,fm:re.flowerMode,fmA:ra.flowerMode}; },[D]);
-ok(Math.abs(rt.rIn-0.75)<1e-6&&Math.abs(rt.rInT-0.75)<1e-6&&rt.rIn1===1,'intake_ratio ״18:24״ = שיניים מנוע:ציר (פי '+rt.rIn.toFixed(3)+'); בלי — מהשמות של הגלגלות ('+rt.rInT.toFixed(3)+'), אחרת 1');
+ok(Math.abs(rt.rIn-0.75)<1e-6&&Math.abs(rt.rInT-0.6)<1e-6&&rt.rIn1===1,'intake_ratio ״18:24״ = שיניים מנוע:ציר (פי '+rt.rIn.toFixed(3)+'); בלי — מהשמות של הגלגלות ('+rt.rInT.toFixed(3)+'), אחרת 1');
 ok(rt.gr===2&&rt.sr===1.5,'drive_ratio / shooter_ratio הם הורדה (״2:1״ → '+rt.gr+', ״1.5:1״ → '+rt.sr+')');
 ok(rt.pitch===70,'זווית מצלמה עד 75° ('+rt.pitch+')');
 ok(rt.fm==="none"&&rt.fmA==="ramp",'בלי רמפה — אין איסוף מהפרח ('+rt.fm+'), עם רמפה — '+rt.fmA);

@@ -95,12 +95,17 @@ const rs=await page.evaluate(async([d,g])=>{ const S=__sim, b=Uint8Array.from(at
   return {angle:S.P.angle,muzzle:S.P.muzzle,camSide:S.P.camSide,botW:S.P.botW,baseAngle:base.angle}; },[D,G]);
 ok(rs.angle===66&&near(rs.muzzle,12.01)&&near(rs.camSide,1.18)&&near(rs.botW,14.96),'אחרי הפעלה מחדש: הערכים של הרובוט מוחלים מחדש ('+[rs.angle,rs.muzzle,rs.camSide,rs.botW]+')');
 
-// 4ו. v83: צילום המסך של דיווח באג — בלי המודל
-const shot=await page.evaluate(async()=>{ const S=__sim, H=S.REAL.holder; let seen=null; const keep=window.bbApp;
-  window.bbApp=Object.assign({},keep||{},{shot:async()=>{ seen=H.visible; return "data:x"; }});
-  try{ await S.bugShotTake(); } finally{ if(keep) window.bbApp=keep; else delete window.bbApp; }
-  return {seen,after:H.visible}; });
-ok(shot.seen===false&&shot.after===true,'בצילום המסך של דיווח באג המודל מוסתר, ואחר כך חוזר');
+// 4ו. v83: צילום המסך של דיווח באג — בלי המודל. v86: כשהרובוט האמיתי טעון — לא מצלמים את כל החלון (bbApp.shot), רק את הזירה
+const shot=await page.evaluate(async()=>{ const S=__sim, R=S.REAL, H=R.holder; let app=0, seen=null; const keep=window.bbApp, td=HTMLCanvasElement.prototype.toDataURL;
+  window.bbApp=Object.assign({},keep||{},{shot:async()=>{ app++; return "data:app"; }});
+  HTMLCanvasElement.prototype.toDataURL=function(...a){ seen=H.visible; return td.apply(this,a); };
+  let d1=null, d2=null; const kB=R.B, kD=R.data;
+  try{ d1=await S.bugShotTake();
+    R.B=null; R.data=null; d2=await S.bugShotTake(); }
+  finally{ R.B=kB; R.data=kD; HTMLCanvasElement.prototype.toDataURL=td; if(keep) window.bbApp=keep; else delete window.bbApp; }
+  return {app,seen,after:H.visible,canvas:/^data:image\/jpeg/.test(d1||""),d2}; });
+ok(shot.canvas&&shot.seen===false&&shot.after===true,'בצילום המסך של דיווח באג רק הזירה, המודל מוסתר ואחר כך חוזר');
+ok(shot.app===1&&shot.d2==="data:app",'צילום של כל החלון (עם המוסך, המעבדה ולוח הפרמטרים) רק כשאין רובוט אמיתי טעון ('+shot.app+')');
 
 // 5. רמות גרפיקה
 const q=await page.evaluate(()=>{ const R=__sim.REAL, o={};
