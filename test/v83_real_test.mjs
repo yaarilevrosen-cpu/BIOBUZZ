@@ -14,21 +14,21 @@ const r=await page.evaluate(async([d,g])=>{ localStorage.removeItem("bbReal1"); 
     driveRpm:P.driveRpm,driveNm:P.driveNm,driveAmp:P.driveAmp,nDrive:P.nDrive,driveWD:P.driveWD,battV:P.battV,camFov:P.camFov,camPx:P.camPx,camPitch:P.camPitch,
     camH:P.camH,botMass:P.botMass,speed:P.speed,turn:P.turn,strafeEff:P.strafeEff,intakeR:P.intakeR,feedTime:P.feedTime,intakeF:P.intakeF},
     cap:__sim.bldCapMe(),info:R.info,ramp:R.ramp&&{t:R.ramp.t,stow:R.ramp.stow,src:R.ramp.src},ang:R.rampAng,hw:R.hw,piv:R.rampPiv.length,mouth:__sim.bldMouths?null:null}; },[D,G]);
-ok(r.P.freeRpm===5800&&r.P.stallNm===0.2&&r.P.nMot===2,'מנועי הירי מהקובץ');
+ok(r.P.freeRpm===8000&&r.P.stallNm===0.2&&r.P.nMot===3,'מנועי הירי מהקובץ');
 const I=r.P.flyMass*2*Math.pow(r.P.wheelD/2000,2)*r.P.flyK;
-ok(near(r.P.flyMass,0.4,0.001)&&near(I,0.0006,0.00002),'מה שמסתובב בירי: המסה וה־I של הקובץ ('+r.P.flyMass+', I='+I.toFixed(5)+')');
-ok(near(r.P.intakeH,3.74)&&near(r.P.intakeGap,3.15)&&near(r.hw,3.94),'איסוף: גובה, פער גרון ורוחב מהקובץ');
+ok(near(r.P.flyMass,0.75,0.001)&&near(I,0.0013,0.00002),'מה שמסתובב בירי: המסה וה־I של הקובץ ('+r.P.flyMass+', I='+I.toFixed(5)+')');
+ok(near(r.P.intakeH,2.95)&&near(r.P.intakeGap,4.53)&&near(r.hw,5.91),'איסוף: גובה, פער גרון ורוחב מהקובץ');
 ok(r.cap===3,'קיבולת מהקובץ (3)');
-ok(r.P.driveRpm===312&&r.P.driveNm===2.4&&r.P.driveAmp===9.2&&r.P.nDrive===4&&r.P.driveWD===104,'הנעה: מנוע, מומנט, זרם, מספר מנועים וגלגל');
+ok(r.P.driveRpm===223&&r.P.driveNm===2.4&&r.P.driveAmp===14&&r.P.nDrive===4&&r.P.driveWD===128,'הנעה: מנוע, מומנט, זרם, מספר מנועים וגלגל');
 ok(r.P.battV===13.5,'מתח סוללה מהקובץ');
-ok(r.P.camFov===40&&r.P.camPx===800&&r.P.camPitch===50&&near(r.P.camH,10,0.01),'מצלמה: שדה ראייה, רזולוציה, זווית וגובה');
-ok(near(r.P.botMass,10.8,0.01),'משקל מ־mass_kg (עדיף על המשוער)');
-/* v84: תקרה null = הפיזיקה מגבילה — התקרה בתוכנה פי 1.15 מהמהירות החופשית (312 סל״ד, 104 מ״מ → 1.70 מ׳/ש׳), והסיבוב לפי מרכזי הגלגלים */
-ok(near(r.P.speed,1.95,0.011)&&r.P.speed>before.speed*0+1.9,'null בתקרת המהירות = מעל מה שהשלדה יכולה ('+r.P.speed+')');
-ok(Math.abs(r.P.turn-350)<=2,'null בקצב הסיבוב = מעל הגבול הפיזיקלי של זרועות הגלגלים ('+r.P.turn+'°/ש׳)');
+ok(r.P.camFov===60&&r.P.camPx===800&&r.P.camPitch===40&&near(r.P.camH,7.09,0.01),'מצלמה: שדה ראייה, רזולוציה, זווית וגובה');
+ok(near(r.P.botMass,8.5,0.01),'משקל מ־mass_kg (עדיף על המשוער)');
+/* v84: תקרה null = הפיזיקה מגבילה — התקרה בתוכנה פי 1.15 מהמהירות החופשית (223 סל״ד, 128 מ״מ → 1.49 מ׳/ש׳), והסיבוב לפי מרכזי הגלגלים */
+ok(near(r.P.speed,1.72,0.011)&&r.P.speed>before.speed*0+1.68,'null בתקרת המהירות = מעל מה שהשלדה יכולה ('+r.P.speed+')');
+ok(Math.abs(r.P.turn-540)<=2,'null בקצב הסיבוב = מעל הגבול הפיזיקלי של זרועות הגלגלים ('+r.P.turn+'°/ש׳)');
 ok(r.info.IM.join()==="435,1150"&&r.info.TM.join()==="312,1150"&&r.info.im===435&&r.info.tm===312,'אפשרויות מנועים: ברירת מחדל 435/1150, או מהקובץ');
-ok(near(r.info.beltMm,150,0.01),'רצועה: 30 שיניים × HTD5 = 150 מ״מ לסיבוב');
-ok(r.ramp&&r.ramp.t===0.4&&r.ramp.stow===120&&r.piv===2&&r.ang===120,'רמפת הפרח: זמן וזוויות מהקובץ, במצב המתנה בהתחלה, בשני המודלים');
+ok(near(r.info.beltMm,200,0.01),'רצועה: 40 שיניים × HTD5 = 200 מ״מ לסיבוב');
+ok(r.ramp&&r.ramp.t===0.4&&r.ramp.stow===100&&r.piv===2&&r.ang===100,'רמפת הפרח: זמן וזוויות מהקובץ, במצב המתנה בהתחלה, בשני המודלים');
 
 // 435 מול 1150
 const cmp=await page.evaluate(()=>{ const P=__sim.P, S=__sim, I=()=>S.REAL.info, cur=()=>({pull:S.realPullF(),vIn:I().vIn,feed:P.feedTime,mu:P.intakeMu,k:P.intakeK,sq:I().nip.sq,tau:I().nip.tauR,rw:I().rollD/2000}), o={a:cur()};
@@ -63,7 +63,7 @@ const priv=await page.evaluate(async()=>{ const S=__sim, R=S.REAL, B=S.bldMe(), 
 ok(priv.n>=15,'(יש '+priv.n+' מספרים מהרובוט לבדוק)');
 ok(priv.hits.length===0,'אף ערך שנשמר בדפדפן לא שווה למספר מהרובוט ('+(priv.hits.slice(0,6).join(' | ')||'אין')+')');
 ok(priv.ap&&priv.ap.sig==="real"&&Object.keys(priv.ap.vals||{}).length===0,'נשמר רק ״הרובוט האמיתי בשימוש״, בלי הערכים ('+JSON.stringify(priv.ap)+')');
-ok(priv.lsEqBase&&priv.memAngle===66,'בפרמטרים השמורים — ערכי המעבדה; בזיכרון — של הרובוט');
+ok(priv.lsEqBase&&priv.memAngle===52,'בפרמטרים השמורים — ערכי המעבדה; בזיכרון — של הרובוט');
 ok(priv.red===null,'תכן A מהרובוט האמיתי לא נשמר');
 
 // רמפת הפרח: יורדת מול פרח עם איסוף פועל, עולה כשמתרחקים
@@ -82,7 +82,7 @@ ok(ramp.ahead,'החרטום מול פרח');
 ok(ramp.slowAng>8&&ramp.slowMag===0,'הרמפה עוד לא למטה — לא אוספים מהפרח ('+ramp.slowAng.toFixed(0)+'°, '+ramp.slowMag+' כדורים)');
 ok(ramp.isDown&&ramp.down<=8,'איסוף פועל מול פרח: הרמפה למטה ('+ramp.down.toFixed(1)+'°)');
 ok(ramp.mag>=1,'עם הרמפה למטה הפולן מתגלגל אל האיסוף ('+ramp.mag+' כדורים בשנייה וחצי)');
-ok(ramp.up>=119,'איסוף כבוי: הרמפה חוזרת למצב המתנה ('+ramp.up.toFixed(1)+'°)');
+ok(ramp.up>=99,'איסוף כבוי: הרמפה חוזרת למצב המתנה ('+ramp.up.toFixed(1)+'°)');
 
 // חיווי מצלמה
 const cam=await page.evaluate(async()=>{ __sim.uiSetMode('play'); await new Promise(r=>setTimeout(r,800)); const el=document.getElementById("realCam"); return {hidden:el.hidden,t:el.textContent,c:el.className}; });
@@ -230,19 +230,19 @@ const drv=await page.evaluate(()=>{ const S=__sim, P=S.P, R=S.REAL, dt=1/120, o=
   S.advance(0.3,dt); W.internalStep=f0; S.key('KeyW',false); o.wallF=rec.reduce((a,b)=>a+b,0)/rec.length; o.wallV=sp();
   o.m=S.botBody.mass; o.mu=P.muWheel; o.se=P.strafeEff;
   return o; });
-ok(drv.wheel&&near(drv.wheel.c[0],10,0.01)&&near(drv.wheel.c[1],0,0.01)&&near(drv.wheel.ly,0.15,1e-4)&&near(drv.wheel.lx,0.17,1e-4),'מרכזי הגלגלים מהגלילים של מערכת ההנעה ('+JSON.stringify(drv.wheel)+')');
-ok(near(drv.shift[0],-10,0.01)&&near(drv.shift[1],0,0.01),'REAL.shift = מרכז הגלגלים — הרובוט מסתובב סביבו ('+drv.shift+')');
+ok(drv.wheel&&near(drv.wheel.c[0],-27.5,0.01)&&near(drv.wheel.c[1],0,0.01)&&near(drv.wheel.ly,0.0775,1e-4)&&near(drv.wheel.lx,0.105,1e-4),'מרכזי הגלגלים מהגלילים של מערכת ההנעה ('+JSON.stringify(drv.wheel)+')');
+ok(near(drv.shift[0],27.5,0.01)&&near(drv.shift[1],0,0.01),'REAL.shift = מרכז הגלגלים — הרובוט מסתובב סביבו ('+drv.shift+')');
 ok(near(drv.off[1],drv.boxOff[0]/1000,1e-6)&&near(drv.off[0],-drv.boxOff[1]/1000,1e-6)&&Math.abs(drv.boxOff[0])>1,'תיבת ההתנגשות זזה כדי לכסות את הרובוט ('+drv.boxOff.map(v=>v.toFixed(1))+' מ״מ)');
-ok(drv.nm===2.4&&drv.rpm===312,'בתחרות — המנוע מהקובץ נשאר ('+drv.rpm+', '+drv.nm+' N·m), לא מהקטלוג');
+ok(drv.nm===2.4&&drv.rpm===223,'בתחרות — המנוע מהקובץ נשאר ('+drv.rpm+', '+drv.nm+' N·m), לא מהקטלוג');
 ok(drv.battR===0.09&&drv.battV===13.5,'סוללה: 0.09 אוהם, והמתח מהקובץ נשאר גם בתחרות ('+drv.battV+')');
-const vf=312/60*2*Math.PI*0.052, gT=drv.mu*9.81/Math.SQRT2;
+const vf=223/60*2*Math.PI*0.064, gT=drv.mu*9.81/Math.SQRT2;
 ok(drv.fwd.top<vf*13.5/12*0.95&&drv.fwd.top>vf*0.85,'מהירות מרבית קדימה עם הפסדים, מתחת למהירות החופשית ('+drv.fwd.top.toFixed(2)+' מול '+vf.toFixed(2)+')');
 ok(near(drv.fwd.top,drv.vTop,0.03),'המהירות שבלוח השלדה = מה שנמדד ('+drv.vTop.toFixed(2)+')');
 ok(near(drv.str.top/drv.fwd.top,drv.se,0.03),'סטרייף: גם המהירות המרבית יורדת פי נצילות הסטרייף ('+(drv.str.top/drv.fwd.top).toFixed(2)+')');
 const aB=drv.fwd.v0*drv.fwd.v0/(2*drv.fwd.d);
 ok(aB<=gT*1.08&&aB>gT*0.7,'בלימה: לא יותר מהאחיזה μg/√2 ('+aB.toFixed(2)+' מול '+gT.toFixed(2)+' מ׳/ש׳²)');
 ok(near(drv.wallF,gT*drv.m,gT*drv.m*0.03)&&drv.wallV<0.1,'דחיפה בקיר: הגלגלים עומדים, הכוח = μmg/√2 ('+drv.wallF.toFixed(1)+' ניוטון)');
-ok(near(drv.wMax,drv.vTop/0.32*180/Math.PI,2),'סיבוב מרבי לפי זרועות הגלגלים ('+drv.wMax.toFixed(0)+'°/ש׳)');
+ok(near(drv.wMax,drv.vTop/0.1825*180/Math.PI,2),'סיבוב מרבי לפי זרועות הגלגלים ('+drv.wMax.toFixed(0)+'°/ש׳)');
 // v84: מרכזי גלגלים מפורשים בקובץ (drive.wheel_centers_mm) גוברים על הגלילים
 const wc=await page.evaluate(async([d,g])=>{ const b=Uint8Array.from(atob(g),c=>c.charCodeAt(0)).buffer;
   d.drive.wheel_centers_mm={x:[-150,130],z:[-160,160]}; await __sim.realLoadTest(d,b); __sim.bldSet(-1,"real"); return __sim.REAL.wheel; },[fakeRobotFull(),G]);
@@ -263,7 +263,7 @@ const v84=await page.evaluate(async([d0,g])=>{ const S=__sim, cp=o=>JSON.parse(J
   await go(cp(d0)); o.back=S.tagExp(); return o; },[D,G]);
 ok(Math.abs(v84.flat)<0.5&&v84.garFlat,'פלטה שטוחה בקובץ ('+v84.flat+'°) — במוסך: ״הנחה: הפלטה שטוחה״, הגלגלת מושכת');
 ok(Math.abs(v84.slope-10)<0.5&&v84.gar,'פלטה מוטה 10° אל הרובוט — שיפוע מהקובץ ('+v84.slope+'°), במוסך: גלגול בכובד');
-ok(Math.abs(v84.t-0.48)<1e-9&&v84.src==="servo",'זמן הרמפה מהסרוו: Axon MAX MK2 0.12 שנ׳/60° × 120° × יחס 2 = '+v84.t+' שנ׳');
+ok(Math.abs(v84.t-0.4)<1e-9&&v84.src==="servo",'זמן הרמפה מהסרוו: Axon MAX MK2 0.12 שנ׳/60° × 100° × יחס 2 = '+v84.t+' שנ׳');
 ok(v84.n>=1,'הפולן מתגלגל בכובד על הפלטה אל האיסוף ('+v84.n+')');
 ok(Math.abs(v84.exp0-0.003)<1e-12&&Math.abs(v84.exp-0.012)<1e-12&&Math.abs(v84.back-0.003)<1e-12,'חשיפת המצלמה: 3 מ״ש כברירת מחדל, camera_exposure_ms מהקובץ ('+v84.exp*1000+' מ״ש)');
 ok(Math.abs(v84.thV-v84.vTr)<1e-12,'throat_by=transfer: הגרון במהירות של ההעברה ('+v84.thV.toFixed(2)+' מ׳/ש׳, '+v84.thT.toFixed(3)+' שנ׳)');

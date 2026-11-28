@@ -31,9 +31,9 @@ const g=await E(()=>{ const S=__sim, P=S.P, R=S.REAL; S.bot.group.updateMatrixWo
     rpm:S.rpmOf(P.vAvg),rpmHalf:P.vAvg/(Math.PI*D)*60,inV:+document.getElementById('in_vAvg').value,flyKlo:+document.getElementById('sl_flyK').min,flyK:P.flyK}; });
 ok(g.top<g.muzzle-g.rb&&g.top>=3,'גוף ההתנגשות נגמר מתחת ללוע פחות רדיוס הכדור ('+g.top.toFixed(2)+'″, לוע '+g.muzzle+'″)');
 ok(g.dm<0.05,'הלוע יושב בנקודת היציאה של הקובץ, כמו במודל ('+g.dm.toFixed(3)+'″)');
-ok(g.vd==='real'&&g.spinK>0,'גלגל מעל המסלול (ובהוד) — טופ־ספין ('+g.spinK+')');
+ok(g.vd==='real'&&g.spinK<0,'גלגל מתחת למסלול (ובהוד) — בק־ספין ('+g.spinK+')');
 ok(Math.abs(g.rpm-2*g.rpmHalf)<1&&Math.abs(g.inV-g.rpm)<=1,'יורה הוד: הסל״ד של הגלגל עצמו — כפול ממהירות הכדור, גם בשדה ('+Math.round(g.rpm)+', '+g.inV+')');
-ok(g.flyKlo===0.1&&Math.abs(g.flyK-0.3)<0.01,'מקדם האינרציה: גבול תחתון 0.1, מהקובץ '+g.flyK);
+ok(g.flyKlo===0.1&&Math.abs(g.flyK-0.154)<0.01,'מקדם האינרציה: גבול תחתון 0.1, מהקובץ '+g.flyK);
 ok(g.fly,'גלגל התנופה של הרובוט האמיתי פעיל');
 
 // 3. גלגל תנופה: האצה מאפס, בלי ירי עד שהגלגל מוכן, צניחה בירייה, מהירות יציאה מהגלגל עצמו
@@ -86,7 +86,7 @@ ok(hits.every(x=>x.n===4&&x.h>=2)&&hits.reduce((a,x)=>a+x.h,0)>=12,'פגיעות
 const bs=await E(()=>{ const S=__sim, h=S.aim==="red"?S.hiveRed:S.hiveBlue, f=S.mouthFrame(h), L=Math.hypot(f.n.x,f.n.z), nx=f.n.x/L, nz=f.n.z/L, P=S.P, T=S.bot.group.position.constructor;
   const m=d=>{ const o=new T(S.M(S.I(f.c.x)+nx*d),S.M(P.muzzle),S.M(S.I(f.c.z)+nz*d)), dir=new T(-nx,0,-nz), v=S.solveAvg(o,dir,f,S.vdMe()); return v?S.shotMargin(S.integrate(v,S.vdMe(),o,dir,3.2,.004),f).m:-99; };
   const mr=S.shotMinRange(); return {mr, near:m(Math.max(14,mr-4)), at:m(mr+2), cls:(()=>{ S.bldSet(-1,"classic"); const r=S.shotMinRange(); S.bldSet(-1,"real"); return r; })()}; });
-ok(bs.mr>=20&&bs.mr<=45&&bs.near<0&&bs.at>=0,'טווח ירי מינימלי '+bs.mr+'″: קרוב יותר — מסומן ('+bs.near.toFixed(2)+'), מעבר לו — עובר ('+bs.at.toFixed(2)+')');
+ok(bs.mr>=38&&bs.mr<=60&&bs.near<0&&bs.at>=0,'טווח ירי מינימלי '+bs.mr+'″: קרוב יותר — מסומן ('+bs.near.toFixed(2)+'), מעבר לו — עובר ('+bs.at.toFixed(2)+')');
 ok(bs.cls===null,'בבנייה רגילה — בלי בדיקת השטח המת (כמו קודם)');
 
 // 5. מטח בהחזקה: ההפסקות בין הכדורים לפחות זמן ההזנה, ויורים רק כשהגלגל ב־2%
@@ -117,7 +117,7 @@ ok(au.shots>=4&&au.hits>0,'האוטונומי ״מחזור מלא״ ברובוט
 await E(()=>__sim.matchStop());
 
 // 7. החלקה מטבלת מהירויות שנמדדה (מספרים דמיוניים: החלקה 10%)
-{ const D2=fakeRobotFull(); const k=Math.PI*0.1/60*0.5*0.9; D2.sim.exit_speed_table=[[2000,+(2000*k).toFixed(3)],[3000,+(3000*k).toFixed(3)]];
+{ const D2=fakeRobotFull(); const k=Math.PI*0.15/60*0.5*0.9; D2.sim.exit_speed_table=[[2000,+(2000*k).toFixed(3)],[3000,+(3000*k).toFixed(3)]];
   D2.sim_src={exit_speed_table:"measured"}; await load(D2);
   const sl=await E(()=>__sim.P.slip); ok(Math.abs(sl-0.1)<0.005,'החלקה מטבלה שנמדדה: '+sl);
   const D3=fakeRobotFull(); D3.sim.exit_speed_table=D2.sim.exit_speed_table; D3.sim_src={exit_speed_table:"estimate"};
@@ -125,17 +125,17 @@ await E(()=>__sim.matchStop());
   const s3=await E(()=>__sim.P.slip); ok(Math.abs(s3-s0)<1e-9,'טבלה משוערת — לא נוגעים בהחלקה ('+s3+')'); }
 
 // 7ב. v84: מהקובץ — סף, מקדמי בקר, זמנים שנמדדו (מכיילים אינרציה והפסדים), סיבוב שנמדד, והסיבוב מ־capK
-{ const D4=fakeRobotFull(); Object.assign(D4.sim,{shot_tol_tps:14,flywheel_kp:0.002,flywheel_kf:0.00036,shot_rpm:3000,spinup_s:1.1,recovery_s:0.18,backspin_rpm:900});
-  D4.sim_src={shot_rpm:"measured",spinup_s:"measured",recovery_s:"measured",backspin_rpm:"measured"}; await load(D4);
+{ const D4=fakeRobotFull(); Object.assign(D4.sim,{shot_tol_tps:14,flywheel_kp:0.002,flywheel_kf:0.00036,shot_rpm:3000,spinup_s:1.1,recovery_s:0.18,topspin_rpm:900});
+  D4.sim_src={shot_rpm:"measured",spinup_s:"measured",recovery_s:"measured",topspin_rpm:"measured"}; await load(D4);
   const c=await E(()=>{ const S=__sim, P=S.P, F=S.REAL.fly, cal=S.flyCal(), V=Math.max(6,P.battV), wT=3000*2*Math.PI/60, I=S.flyI();
     return {F, I, Iraw:P.flyMass*2*Math.pow(P.wheelD/2000,2)*P.flyK, up:S.flyUpT(wT,V,I), rec:S.flyUpT(wT,V,I,wT/Math.sqrt(1+S.flyBeta(I))), tolW:S.flyTolW(), tolM:14*2*Math.PI/(28*P.ratio), spinK:S.REAL.spinK, loss:cal&&cal.loss}; });
   ok(Math.abs(c.tolW-c.tolM)<1e-9&&c.F.kp===0.002&&c.F.kf===0.00036,'מהקובץ: shot_tol_tps ומקדמי הבקר של הקבוצה');
   ok(Math.abs(c.up-1.1)<0.03&&Math.abs(c.I-c.Iraw)>1e-6,'spinup_s שנמדד מכייל את האינרציה: '+c.up.toFixed(3)+' שנ׳ (I '+c.Iraw.toExponential(2)+'→'+c.I.toExponential(2)+')');
   ok(Math.abs(c.rec-0.18)<0.02,'recovery_s שנמדד מכייל את ההפסדים: '+c.rec.toFixed(3)+' שנ׳ (×'+(c.loss||0).toFixed(2)+')');
-  ok(c.spinK<0,'backspin_rpm שנמדד גובר על הגאומטריה ('+c.spinK+')');
+  ok(c.spinK>0,'topspin_rpm שנמדד גובר על הגאומטריה ('+c.spinK+')');
   const D5=fakeRobotFull(); Object.assign(D5.sim,{spinup_s:1.1}); D5.sim_src={spinup_s:"estimate"}; await load(D5);
   const c5=await E(()=>({cal:__sim.flyCal(),spinK:__sim.REAL.spinK}));
-  ok(c5.cal===null&&Math.abs(c5.spinK-2)<1e-9,'זמן משוער לא מכייל; הסיבוב מ־capK: הוד 0.5 → spinK = 2·(1/0.5−1) = '+c5.spinK);
+  ok(c5.cal===null&&Math.abs(c5.spinK+2)<1e-9,'זמן משוער לא מכייל; הסיבוב מ־capK: הוד 0.5 → spinK = −2·(1/0.5−1) = '+c5.spinK);
   await load(fakeRobotFull()); }
 
 // 8. בבנייה רגילה — בלי מצב גלגל (כמו קודם)
