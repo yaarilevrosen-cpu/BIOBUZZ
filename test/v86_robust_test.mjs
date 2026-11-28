@@ -13,7 +13,7 @@ const load=(d,g)=>page.evaluate(async([d,g])=>{ const S=__sim; const ok=await S.
 
 // 1. ערכים שליליים, אפס ומחוץ לטווח — כאילו אין ערך (ערך המעבדה), לא רצפת הטווח; הכול נרשם ב־REAL.rej
 const mk=f=>{ const d=cp(D); f(d); return d; };
-const V={neg:mk(d=>{ for(const k in d.sim) if(typeof d.sim[k]==="number") d.sim[k]=-Math.abs(d.sim[k]); d.drive.wheel_d_mm=-104; d.drive.motor_rpm=-312; }),
+const V={neg:mk(d=>{ for(const k in d.sim) if(typeof d.sim[k]==="number") d.sim[k]=-Math.abs(d.sim[k]); d.drive.wheel_d_mm=-128; d.drive.motor_rpm=-223; }),
   zero:mk(d=>{ for(const k in d.sim) if(typeof d.sim[k]==="number") d.sim[k]=0; d.drive.wheel_d_mm=0; d.drive.motor_rpm=0; }),
   huge:mk(d=>{ for(const k in d.sim) if(typeof d.sim[k]==="number"&&!/ramp_(stow|deploy)/.test(k)) d.sim[k]=1e9; })};
 const mag=await page.evaluate(([V,D])=>{ const S=__sim, o={};
@@ -25,9 +25,9 @@ const mag=await page.evaluate(([V,D])=>{ const S=__sim, o={};
 ok(mag.clean===0,'הרובוט הדמיוני התקין — אין ערכים שנדחו ('+mag.clean+')');
 for(const n of ["neg","zero"]){ const m=mag[n];
   ok(!m.keys.length&&!m.nan.length&&m.wd==null&&m.rpm==null,n+': אף גודל לא נלקח מהקובץ (לא רצפת הטווח) — '+(m.keys.join(",")||"ריק"));
-  ok(m.cap===4&&m.mass===10.5&&m.battR===0.09,n+': קיבולת ברירת מחדל (4, לא 1), משקל מהמשוער, התנגדות 0.09 ('+[m.cap,m.mass,m.battR]+')');
+  ok(m.cap===4&&m.mass===8&&m.battR===0.09,n+': קיבולת ברירת מחדל (4, לא 1), משקל מהמשוער, התנגדות 0.09 ('+[m.cap,m.mass,m.battR]+')');
   ok(m.rej.some(x=>/^wheel_d_mm:le0/.test(x))&&m.rej.some(x=>/^drive\.motor_rpm:le0/.test(x))&&m.rej.some(x=>/^capacity:le0/.test(x))&&m.rej.length>=18,n+': נרשמו ב־rej ('+m.rej.length+')'); }
-ok(mag.huge.keys.filter(k=>!/^drive(WD|Rpm|Amp)$/.test(k)).length===0&&mag.huge.wd===104&&mag.huge.rpm===312&&!mag.huge.nan.length&&mag.huge.cap===4&&mag.huge.rej.filter(x=>/:range$/.test(x)).length>=18,'1e9 — רחוק מהטווח: לא נלקח ('+(mag.huge.keys.join(",")||"ריק")+', '+mag.huge.rej.length+' נדחו)');
+ok(mag.huge.keys.filter(k=>!/^drive(WD|Rpm|Amp)$/.test(k)).length===0&&mag.huge.wd===128&&mag.huge.rpm===223&&!mag.huge.nan.length&&mag.huge.cap===4&&mag.huge.rej.filter(x=>/:range$/.test(x)).length>=18,'1e9 — רחוק מהטווח: לא נלקח ('+(mag.huge.keys.join(",")||"ריק")+', '+mag.huge.rej.length+' נדחו)');
 const clampR=await page.evaluate(([D])=>{ const S=__sim, d=JSON.parse(JSON.stringify(D)); d.sim.wheel_d_mm=200; d.sim.exit_deg=95; d.sim.capacity=5;
   const r=S.realDerive(d); return {wd:r.over.driveWD,ang:r.over.angle,cap:r.B.cap,rej:r.rej}; },[D]);
 ok(clampR.wd===160&&clampR.ang===85&&clampR.cap===4&&clampR.rej.length===3&&clampR.rej.every(x=>x.why==="clamp"&&x.used!=null),'קרוב לטווח — נחתך לטווח, ונרשם עם הערך שנלקח ('+clampR.rej.map(x=>x.key+"→"+x.used).join(", ")+')');

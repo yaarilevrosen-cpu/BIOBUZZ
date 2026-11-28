@@ -22,16 +22,16 @@ ok(r.loaded&&r.glb&&r.prim,'נטען: המודל והחלקים הפשוטים')
 ok(r.n===before.n+1&&r.B&&r.B.id==="real"&&r.B.real===true,'״הרובוט האמיתי״ נוסף למוסך אחרי הבנייות המוכנות');
 ok(r.B.drive==="mecanum"&&r.B.intake==="mecanum"&&r.B.shoot==="hood"&&r.B.xfer==="belt"&&r.B.pollen===true&&r.B.cap===3&&r.B.sides===1,
   'הבנייה מהקובץ: מכאנום, איסוף מכאנום, הוד, רצועה, רק פולן, 3 כדורים ('+JSON.stringify([r.B.drive,r.B.intake,r.B.shoot,r.B.xfer,r.B.pollen,r.B.cap])+')');
-ok(near(r.B.l,16.54)&&near(r.B.w,14.96),'המידות בלי רמפת סוף המשחק: '+r.B.w+'×'+r.B.l+' (מצופה 14.96×16.54)');
-/* v84: עם גלגלי הנעה בקובץ ראשית הגוף היא מרכז הגלגלים (x=10), לא מרכז התיבה (x=20) — הרובוט מסתובב סביבו, והתיבה זזה ב־boxOff */
-ok(near(r.shift[0],-10,0.5)&&near(r.shift[1],0,0.5),'המודל מוזז למרכז הגלגלים ('+r.shift.map(v=>v.toFixed(1))+')');
+ok(near(r.B.l,17.72)&&near(r.B.w,12.99),'המידות בלי רמפת סוף המשחק: '+r.B.w+'×'+r.B.l+' (מצופה 12.99×17.72)');
+/* v84: עם גלגלי הנעה בקובץ ראשית הגוף היא מרכז הגלגלים (x=-27.5), לא מרכז התיבה (x=-25) — הרובוט מסתובב סביבו, והתיבה זזה ב־boxOff */
+ok(near(r.shift[0],27.5,0.5)&&near(r.shift[1],0,0.5),'המודל מוזז למרכז הגלגלים ('+r.shift.map(v=>v.toFixed(1))+')');
 ok(r.legal,'הבנייה חוקית (מנועים, סרוו, גודל)');
-ok(r.over.wheelD===100,'גלגל הירי — הגליל הכי גדול שמסתובב בירי, בלי הגלגלת ('+r.over.wheelD+')');
-ok(r.over.camPitch===50&&near(r.over.camH,10,0.01)&&near(r.over.camFwd,3.23,0.01)&&near(r.over.camSide,1.18,0.01),
-  'המצלמה מהחלק במערכת המצלמה (בלי העריסה): 50° מעלה, גובה, קדימה וצד ('+[r.over.camPitch,r.over.camH,r.over.camFwd,r.over.camSide]+')');
-ok(near(r.over.intakeH,3.54,0.01),'גובה האיסוף מהצירים שמסתובבים ('+r.over.intakeH+')');
-ok(r.over.angle===66&&near(r.over.muzzle,12.01,0.01)&&r.over.ratio===1,'מהבלוק sim: זווית, גובה הלוע ותמסורת הירי');
-ok(r.over.driveWD===104&&r.over.driveRpm===312&&r.mass===10.5,'הנעה ומסה מהקובץ');
+ok(r.over.wheelD===150,'גלגל הירי — הגליל הכי גדול שמסתובב בירי, בלי הגלגלת ('+r.over.wheelD+')');
+ok(r.over.camPitch===40&&near(r.over.camH,7.09,0.01)&&near(r.over.camFwd,2.66,0.01)&&near(r.over.camSide,1.18,0.01),
+  'המצלמה מהחלק במערכת המצלמה (בלי העריסה): 40° מעלה, גובה, קדימה וצד ('+[r.over.camPitch,r.over.camH,r.over.camFwd,r.over.camSide]+')');
+ok(near(r.over.intakeH,2.95,0.01),'גובה האיסוף מהצירים שמסתובבים ('+r.over.intakeH+')');
+ok(r.over.angle===52&&near(r.over.muzzle,9.06,0.01)&&r.over.ratio===1,'מהבלוק sim: זווית, גובה הלוע ותמסורת הירי');
+ok(r.over.driveWD===128&&r.over.driveRpm===223&&r.mass===8,'הנעה ומסה מהקובץ');
 ok(r.spin.filter(s=>/^drive/.test(s)).length===4&&r.spin.some(s=>/^intake/.test(s))&&r.spin.filter(s=>/^fly/.test(s)).length===2&&!r.spin.some(s=>/^undefined/.test(s)),
   'חלקים מסתובבים: 4 גלגלי הנעה, איסוף, 2 בירי; רמפת סוף המשחק לא ('+r.spin.join(",")+')');
 
@@ -43,8 +43,8 @@ const s=await page.evaluate(()=>{ __sim.bldSet(-1,"real"); const P=__sim.P, R=__
     name:__sim.bldMe().n}; });
 ok(s.on&&s.hold&&s.proc,'בשימוש: המודל במקום הרובוט המצויר (המצויר מוסתר, הסמנים נשארים)');
 ok(s.band,'פס הברית נשאר גלוי');
-ok(near(s.P.botW,14.96)&&near(s.P.botL,16.54)&&near(s.P.botMass,10.5,0.01),'מידות ומסה בפרמטרים ('+[s.P.botW,s.P.botL,s.P.botMass]+')');
-ok(s.P.driveWD===104&&s.P.driveRpm===312&&s.P.wheelD===100&&s.P.angle===66&&near(s.P.muzzle,12.01)&&s.P.camPitch===50&&near(s.P.intakeH,3.54)&&s.P.ratio===1,
+ok(near(s.P.botW,12.99)&&near(s.P.botL,17.72)&&near(s.P.botMass,8,0.01),'מידות ומסה בפרמטרים ('+[s.P.botW,s.P.botL,s.P.botMass]+')');
+ok(s.P.driveWD===128&&s.P.driveRpm===223&&s.P.wheelD===150&&s.P.angle===52&&near(s.P.muzzle,9.06)&&s.P.camPitch===40&&near(s.P.intakeH,2.95)&&s.P.ratio===1,
   'הנעה, ירי, לוע, מצלמה ואיסוף בפרמטרים');
 ok(s.P.intakeGap===3&&s.cap===3,'רק פולן (פער גרון צר) ו-3 כדורים במחסנית');
 
@@ -73,14 +73,14 @@ const pk2=await page.evaluate(()=>({pk:__sim.realPackTest(),cl:__sim.bldPack(__s
   ok(["drive","intake","shoot","cap","xfer","pollen","sides","n2","turret","lift","gear","color"].every(k=>JSON.stringify(a[k])===JSON.stringify(c[k])),
     'ברשת: כל השאר מהקלאסי ('+JSON.stringify({cap:a.cap,xfer:a.xfer,pollen:a.pollen,sides:a.sides,intake:a.intake,shoot:a.shoot})+')'); }
 const netB=await page.evaluate(()=>({pk:JSON.stringify(__sim.bldPack(__sim.bldMe()))}));   /* מה שהמארח שולח על הרובוט שלו */
-ok(!/14\.96|16\.54|"real"|pollen":true/.test(netB.pk),'מה שנשלח על ״הרובוט שלי״ לא מגלה את המידות או את הבנייה');
+ok(!/12\.99|17\.72|"real"|pollen":true/.test(netB.pk),'מה שנשלח על ״הרובוט שלי״ לא מגלה את המידות או את הבנייה');
 
 // 4ד. v83: את הרובוט האמיתי לא משכפלים ולא עורכים
 const dup=await page.evaluate(()=>{ const S=__sim, B=S.BLD, n0=B.custom.length; B.edit="real";
   const r=S.bldDup(); S.bldOpen("real"); const btn=document.querySelector('#bldEdit [data-bopt]'); if(btn) btn.click();
   const tst=(document.getElementById("refToast")||{}).textContent||"";
   const hasDup=!!document.querySelector('#bldEdit [data-bact="dup"]');
-  const nw=S.bldDup(true); const n1=B.custom.length; const realLeft=B.custom.some(c=>c.w===14.96||c.l===16.54);
+  const nw=S.bldDup(true); const n1=B.custom.length; const realLeft=B.custom.some(c=>c.w===12.99||c.l===17.72);
   if(nw){ B.custom.splice(B.custom.indexOf(nw),1); } B.edit=null; S.bldSave(); try{ S.bldClose(); }catch(e){}
   return {r:r===null,n0,n1,btn:!!btn,hasDup,nw:!!nw&&nw.w===16&&nw.l===16,realLeft,sel:B.sel.me}; });
 ok(dup.r&&dup.btn&&dup.n1===dup.n0+1&&!dup.realLeft,'שכפול או לחיצה על חלק ברובוט האמיתי — לא נוצר עותק ('+dup.n0+'→'+dup.n1+' עם ״חדש״ בלבד)');
@@ -93,7 +93,7 @@ const rs=await page.evaluate(async([d,g])=>{ const S=__sim, b=Uint8Array.from(at
   const base=Object.assign({},S.BLD.base); for(const k in base) if(k in S.P) S.P[k]=base[k];
   S.BLD.ap={sig:S.bldSigOf(S.REAL.B),vals:{}}; S.REAL.wait=true; await S.realLoadTest(d,b);
   return {angle:S.P.angle,muzzle:S.P.muzzle,camSide:S.P.camSide,botW:S.P.botW,baseAngle:base.angle}; },[D,G]);
-ok(rs.angle===66&&near(rs.muzzle,12.01)&&near(rs.camSide,1.18)&&near(rs.botW,14.96),'אחרי הפעלה מחדש: הערכים של הרובוט מוחלים מחדש ('+[rs.angle,rs.muzzle,rs.camSide,rs.botW]+')');
+ok(rs.angle===52&&near(rs.muzzle,9.06)&&near(rs.camSide,1.18)&&near(rs.botW,12.99),'אחרי הפעלה מחדש: הערכים של הרובוט מוחלים מחדש ('+[rs.angle,rs.muzzle,rs.camSide,rs.botW]+')');
 
 // 4ו. v83: צילום המסך של דיווח באג — בלי המודל. v86: כשהרובוט האמיתי טעון — לא מצלמים את כל החלון (bbApp.shot), רק את הזירה
 const shot=await page.evaluate(async()=>{ const S=__sim, R=S.REAL, H=R.holder; let app=0, seen=null; const keep=window.bbApp, td=HTMLCanvasElement.prototype.toDataURL;
