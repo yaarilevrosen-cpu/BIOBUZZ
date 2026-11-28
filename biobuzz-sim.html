@@ -14033,7 +14033,8 @@ function stepSim(dt){
   /* השעון מציג דקות ושניות, ואין טעם לכתוב שמונה ערכי DOM שישים פעם בשנייה
      כדי להראות את אותו מספר. עשר פעמים בשנייה זה חלק לגמרי. */
   /* 1.12.4: במחולל/מתכנן זמן הסימולציה רץ פי 15 — הלוחות מתעדכנים לפי שעון אמיתי, לא לפי זמן הסימולציה */
-  const uiOk=!GEN.running||(performance.now()-uiWallT>150&&(uiWallT=performance.now(),true));
+  /* v83: במעבדת ההחלטות — בלי רענון לוחות בכלל: רענון לפי שעון הקיר הופך את הריצה לתלויה במהירות המחשב */
+  const uiOk=typeof LAB!=="undefined"&&LAB.running?false:!GEN.running||(performance.now()-uiWallT>150&&(uiWallT=performance.now(),true));
   clkT+=dt; if((clkT>0.1||MATCH.cd>0)&&uiOk){ clkT=0; refreshClock(); magHud(); }
   if(MATCH.on||MATCH.cd>0) updateMatch(dt); 
   if(hudT>.22&&uiOk){hudT=0;
@@ -15238,8 +15239,10 @@ function frame(now){
   requestAnimationFrame(frame); PADL.tick++;   /* v76: רשימת שלטים חדשה לפריים הזה */
   const raw=Math.max(0,Math.min(.25,(now-last)/1000)), dt=Math.min(.05,raw); last=now;
   fpsTick(now);
-  if(REAL) realCamTick(now);   /* v83: האם המצלמה של הרובוט האמיתי מזהה תגים */
-  qualStep(dt,raw);
+  /* v83: בזמן שמעבדת ההחלטות רצה — בלי מצלמה ובלי שינוי איכות: שניהם תלויים בשעון הקיר ובעומס של המחשב */
+  const labRun=typeof LAB!=="undefined"&&LAB.running;
+  if(REAL&&!labRun) realCamTick(now);
+  if(!labRun) qualStep(dt,raw);
   if(NET.mode==="guest") netGuestStep(dt);
   else if(REPLAY.on) replayStep(dt);
   else if(!GEN.running&&!RED.busy&&!(now-advEnd<200)){   /* בזמן ש־advance() מריץ את הסימולציה (בדיקות, ניתוח) — הפריים רק מצייר */
@@ -15270,7 +15273,7 @@ function frame(now){
     renderer.render(scene,camBot);
     renderer.setScissorTest(false);
     renderer.setViewport(0,0,w,h);
-    if(now-camLast>140){ camLast=now; tagScan(); drawCamOverlay(); }
+    if(now-camLast>140&&!labRun){ camLast=now; tagScan(); drawCamOverlay(); }
   }
   if(VREC.on) vrecDraw();
   if(CAST.win) castRender(dt);

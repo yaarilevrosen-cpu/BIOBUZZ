@@ -26,7 +26,9 @@ ok(!/mass_kg|wheel_d_mm|intake_gap_mm/.test(op.t.replace(/שמות השדות ב
 
 // 2. אותו זרע = אותה תוצאה (דטרמיניזם), זרע אחר = פיזור; הנסיעה בעולם קבוע לא תלויה בזרע
 const det=await page.evaluate(async()=>{ const L=__sim.LAB; L.sc={floor:true,floorSlow:false,flower:true,volley:true,sprint:true,auto:false};
-  const run=async seed=>{ __sim.GEN.running=true; const r=await __sim.labSeed(seed,()=>{}); __sim.GEN.running=false; return r; };
+  /* כמו במעבדה עצמה: הדגל של ריצה (בלי רענון לוחות לפי שעון הקיר) וריצת חימום שנזרקת */
+  const run=async seed=>{ __sim.GEN.running=true; L.running=true; try{ return await __sim.labSeed(seed,()=>{}); } finally{ L.running=false; __sim.GEN.running=false; } };
+  await run(4);
   const a=await run(5), b=await run(5), c=await run(6); return {a,b,c,feed:__sim.P.feedTime}; });
 ok(det.a.floorN!=null&&det.a.flowerT!=null&&det.a.volleyT!=null&&det.a.sprintT!=null&&det.a.cycleT!=null,'כל התרחישים מחזירים מדדים ('+JSON.stringify(det.a)+')');
 ok(JSON.stringify(det.a)===JSON.stringify(det.b),'אותו זרע — בדיוק אותה תוצאה');
