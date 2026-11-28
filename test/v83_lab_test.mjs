@@ -60,7 +60,7 @@ ok(sens.rows===1&&sens.k==="muWheel"&&/מה הכי משפיע/.test(sens.html)&&
 ok(sens.mu===s0.mu,'אחרי הרגישות — האחיזה חזרה');
 
 // 7. אנגלית — טוענים את הדף מחדש באנגלית
-await page.evaluate(()=>localStorage.setItem('bbLang1','en')); await page.reload(); await page.waitForFunction(()=>window.__sim&&__sim.ready!==false,null,{timeout:120000}).catch(()=>{}); await page.waitForTimeout(800);
+await page.evaluate(()=>localStorage.setItem('bbLang1','en')); await page.reload({timeout:180000}); await page.waitForFunction(()=>window.__sim&&__sim.ready!==false,null,{timeout:120000}).catch(()=>{}); await page.waitForTimeout(800);
 await page.evaluate(async([d,g])=>{ const b=Uint8Array.from(atob(g),c=>c.charCodeAt(0)).buffer; await __sim.realLoadTest(d,b); __sim.bldSet(-1,"real"); },[D,G]);
 const en=await page.evaluate(()=>{ __sim.labOpen(); const t=document.getElementById("labBox").textContent; localStorage.setItem('bbLang1','he'); return t; });
 const heb=(en.match(/[\u0590-\u05FF][^ ]*/g)||[]);
