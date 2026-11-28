@@ -1,40 +1,40 @@
 // v82: רובוט דמיוני לבדיקות — ג׳ייסון במבנה של 02 (apollo9662-robot/1) ו-glb קטן שנבנה כאן. בלי שום נתון של רובוט אמיתי.
 export function fakeRobot(over={}){
   const T={
-    plate:{system:"שלדה והנעה",what:"פלטת שלדה",shape:{type:"box",size:[400,6,380]},color:"#b9bdc4",material:"אלומיניום"},
-    dwheel:{system:"שלדה והנעה",what:"גלגל הנעה",shape:{type:"cylinder",diameter:100,length:40,axis_local:"z"},color:"#3a3d42",material:"קנוי",motion:{type:"rotation",range_deg:"רציף"}},
-    roller:{system:"איסוף",what:"גלגל מכאנום קטן על ציר האיסוף",shape:{type:"cylinder",diameter:60,length:300,axis_local:"z"},color:"#3a3d42",material:"קנוי",motion:{type:"rotation",range_deg:"רציף"}},
-    belt:{system:"טרנספר והזנה",what:"רצועה",shape:{type:"box",size:[200,4,15]},color:"#3a3d42",material:"גומי"},
-    swheel:{system:"ירי",what:"גלגל",shape:{type:"cylinder",diameter:100,length:25,axis_local:"z"},color:"#3a3d42",material:"קנוי",motion:{type:"rotation",range_deg:"רציף"}},
-    spul:{system:"ירי",what:"גלגלת 24 שיניים",shape:{type:"cylinder",diameter:140,length:10,axis_local:"z"},color:"#f2b705",material:"מודפס",motion:{type:"rotation",range_deg:"רציף"}},
-    sramp:{system:"ירי",what:"רמפה – שני חצאים",shape:{type:"box",size:[80,90,110]},color:"#f2b705",material:"מודפס"},
-    roof:{system:"מבנה הראש",what:"גג",shape:{type:"box",size:[300,3,300]},color:"#cfe8ff",material:"פוליקרבונט 3 ממ"},
-    camfix:{system:"מצלמה",what:"עריסה מודפסת למצלמה",shape:{type:"box",size:[40,60,100]},color:"#f2b705",material:"מודפס"},
-    cam:{system:"מצלמה",what:"מצלמה",shape:{type:"box",size:[70,16,50]},color:"#3a3d42",material:"קנוי"},
-    flr:{system:"סוף משחק – רמפה",what:"רמפה קדמית",shape:{type:"box",size:[60,3,380]},color:"#cfe8ff",material:"פוליקרבונט",motion:{type:"rotation",range_deg:"לא נקבע"}},
-    tpul:{system:"טרנספר והזנה",what:"גלגלת רחבה 30 שיניים HTD5 לרצועות",shape:{type:"cylinder",diameter:50,length:60,axis_local:"z"},color:"#f2b705",material:"מודפס",motion:{type:"rotation",range_deg:"רציף"}}
+    plate:{system:"שלדה והנעה",what:"פלטת שלדה",shape:{type:"box",size:[450,6,260]},color:"#b9bdc4",material:"אלומיניום"},
+    dwheel:{system:"שלדה והנעה",what:"גלגל הנעה",shape:{type:"cylinder",diameter:128,length:30,axis_local:"z"},color:"#3a3d42",material:"קנוי",motion:{type:"rotation",range_deg:"רציף"}},
+    roller:{system:"איסוף",what:"גלגל מכאנום קטן על ציר האיסוף",shape:{type:"cylinder",diameter:40,length:330,axis_local:"z"},color:"#3a3d42",material:"קנוי",motion:{type:"rotation",range_deg:"רציף"}},
+    belt:{system:"טרנספר והזנה",what:"רצועה",shape:{type:"box",size:[180,4,30]},color:"#3a3d42",material:"גומי"},
+    swheel:{system:"ירי",what:"גלגל",shape:{type:"cylinder",diameter:150,length:40,axis_local:"z"},color:"#3a3d42",material:"קנוי",motion:{type:"rotation",range_deg:"רציף"}},
+    spul:{system:"ירי",what:"גלגלת 24 שיניים",shape:{type:"cylinder",diameter:170,length:20,axis_local:"z"},color:"#f2b705",material:"מודפס",motion:{type:"rotation",range_deg:"רציף"}},
+    sramp:{system:"ירי",what:"רמפה – שני חצאים",shape:{type:"box",size:[50,60,160]},color:"#f2b705",material:"מודפס"},
+    roof:{system:"מבנה הראש",what:"גג",shape:{type:"box",size:[200,3,200]},color:"#cfe8ff",material:"פוליקרבונט 3 ממ"},
+    camfix:{system:"מצלמה",what:"עריסה מודפסת למצלמה",shape:{type:"box",size:[25,40,70]},color:"#f2b705",material:"מודפס"},
+    cam:{system:"מצלמה",what:"מצלמה",shape:{type:"box",size:[100,24,30]},color:"#3a3d42",material:"קנוי"},
+    flr:{system:"סוף משחק – רמפה",what:"רמפה קדמית",shape:{type:"box",size:[70,6,300]},color:"#cfe8ff",material:"פוליקרבונט",motion:{type:"rotation",range_deg:"לא נקבע"}},
+    tpul:{system:"טרנספר והזנה",what:"גלגלת רחבה 40 שיניים HTD5 לרצועות",shape:{type:"cylinder",diameter:80,length:40,axis_local:"z"},color:"#f2b705",material:"מודפס",motion:{type:"rotation",range_deg:"רציף"}}
   };
-  /* המצלמה: הציר הדק (y) מסובב 40° קדימה־מעלה סביב z — כלומר מבט 50° מעל האופק */
-  const a=-40*Math.PI/180, qc=[Math.cos(a/2),0,0,Math.sin(a/2)];
+  /* המצלמה: הציר הדק (y) מסובב 50° קדימה־מעלה סביב z — כלומר מבט 40° מעל האופק */
+  const a=-50*Math.PI/180, qc=[Math.cos(a/2),0,0,Math.sin(a/2)];
   const parts=[
-    {type:"plate",pos:[10,40,0],quat_wxyz:[1,0,0,0]},
-    {type:"dwheel",pos:[-140,50,-170],quat_wxyz:[1,0,0,0]},{type:"dwheel",pos:[-140,50,170],quat_wxyz:[1,0,0,0]},
-    {type:"dwheel",pos:[160,50,-170],quat_wxyz:[1,0,0,0]},{type:"dwheel",pos:[160,50,170],quat_wxyz:[1,0,0,0]},
-    {type:"roller",pos:[200,90,0],quat_wxyz:[1,0,0,0]},
-    {type:"belt",pos:[60,150,0],quat_wxyz:[1,0,0,0]},
-    {type:"swheel",pos:[-100,330,0],quat_wxyz:[1,0,0,0]},{type:"spul",pos:[-100,330,60],quat_wxyz:[1,0,0,0]},
-    {type:"sramp",pos:[-60,280,0],quat_wxyz:[1,0,0,0]},
-    {type:"roof",pos:[0,380,0],quat_wxyz:[1,0,0,0]},
-    {type:"camfix",pos:[90,240,0],quat_wxyz:[1,0,0,0]},{type:"cam",pos:[92,254,30],quat_wxyz:qc},
-    {type:"flr",pos:[330,20,0],quat_wxyz:[1,0,0,0]},
-    {type:"tpul",pos:[20,200,0],quat_wxyz:[1,0,0,0]}
+    {type:"plate",pos:[-25,30,0],quat_wxyz:[1,0,0,0]},
+    {type:"dwheel",pos:[-105,64,-105],quat_wxyz:[1,0,0,0]},{type:"dwheel",pos:[-105,64,105],quat_wxyz:[1,0,0,0]},
+    {type:"dwheel",pos:[50,64,-105],quat_wxyz:[1,0,0,0]},{type:"dwheel",pos:[50,64,105],quat_wxyz:[1,0,0,0]},
+    {type:"roller",pos:[163,75,0],quat_wxyz:[1,0,0,0]},
+    {type:"belt",pos:[-20,110,0],quat_wxyz:[1,0,0,0]},
+    {type:"swheel",pos:[-80,190,0],quat_wxyz:[1,0,0,0]},{type:"spul",pos:[-80,190,40],quat_wxyz:[1,0,0,0]},
+    {type:"sramp",pos:[-170,250,0],quat_wxyz:[1,0,0,0]},
+    {type:"roof",pos:[-60,292,0],quat_wxyz:[1,0,0,0]},
+    {type:"camfix",pos:[35,165,0],quat_wxyz:[1,0,0,0]},{type:"cam",pos:[40,180,30],quat_wxyz:qc},
+    {type:"flr",pos:[365,10,0],quat_wxyz:[1,0,0,0]},
+    {type:"tpul",pos:[-110,110,0],quat_wxyz:[1,0,0,0]}
   ];
   return Object.assign({format:"apollo9662-robot/1",version:3,date:"2026-01-01 00:00",source:{project:"בדיקה"},
     frame:{origin:"מרכז",x:"קדימה",y:"למעלה",z:"לצד",units:"mm"},
-    summary:{bbox_min:[-190,0,-190],bbox_max:[360,382,190],size_mm:[550,382,380],mass_kg_est:10.5,center_of_mass_est:[0,120,0],parts:parts.length},
+    summary:{bbox_min:[-250,0,-165],bbox_max:[400,295,165],size_mm:[650,295,330],mass_kg_est:8,center_of_mass_est:[0,100,0],parts:parts.length},
     notes:[],part_types:T,parts,
-    drive:{type:"mecanum",wheels:"מקנום",wheel_d_mm:104,motor_rpm:312,ratio:"1:1"},
-    sim:{exit_mm:[-40,305,0],exit_deg:66,capacity:3,balls:"pollen",intake_side:"front",shooter_ratio:"1:1"}},over);
+    drive:{type:"mecanum",wheels:"מקנום",wheel_d_mm:128,motor_rpm:223,ratio:"1:1"},
+    sim:{exit_mm:[-200,230,0],exit_deg:52,capacity:3,balls:"pollen",intake_side:"front",shooter_ratio:"1:1"}},over);
 }
 /* glb קטן: קובייה אחת (8 קודקודים, 12 משולשים), וצומת לכל חלק בשם type#i — כמו שהיצוא של 02 קורא להם */
 export function fakeGlb(d){
