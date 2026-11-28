@@ -5357,8 +5357,10 @@ function flyDeriv(w,wT,V,I){ const wf=flyFree12(), Ts=flyTs(), wfV=wf*V/12, F=fl
   let u=0;
   if(wT>0){ const ff=F.kf!=null?F.kf*flyTps(wT):P.flyKf*(wT/wf*(1+FLY.cv)+FLY.cf)*12/V;
     const fb=F.kp!=null?F.kp*flyTps(wT-w):P.flyKp*(wT-w)/wfV;
-    u=Math.max(0,Math.min(1,ff+fb)); }
-  const Tm=u>0?Ts*(u*V/12-w/wf):0, Tf=w>0?Ts*(FLY.cf+FLY.cv*w/wf):0;
+    /* הבקר דו־כיווני, כמו setVelocity בקוד המיוצא (ו־setPower בין ‎-1 ל־1): גלגל מעל היעד מקבל הספק שלילי ובולם.
+       קודם ההספק נחתך באפס, ובלי חיכוך נוסף (v84) גלגל שהיעד שלו ירד — הרובוט התקרב לכוורת — נשאר מעל הסף לנצח */
+    u=Math.max(-1,Math.min(1,ff+fb)); }
+  const Tm=u!==0?Ts*(u*V/12-w/wf):0, Tf=w>0?Ts*(FLY.cf+FLY.cv*w/wf):0;
   return {a:(Tm-Tf)/(I||flyI()),u,Tm}; }
 function flyIntegrate(w,wT,V,dt,I){ let o=null; const n=Math.max(1,Math.ceil(dt*480)), h=dt/n;
   for(let i=0;i<n;i++){ o=flyDeriv(w,wT,V,I); w=Math.max(0,w+o.a*h); } return {w,u:o?o.u:0,Tm:o?o.Tm:0}; }
@@ -15235,7 +15237,7 @@ function frame(now){
   qualStep(dt,raw);
   if(NET.mode==="guest") netGuestStep(dt);
   else if(REPLAY.on) replayStep(dt);
-  else if(!GEN.running&&!RED.busy){
+  else if(!GEN.running&&!RED.busy&&!(now-advEnd<200)){   /* בזמן ש־advance() מריץ את הסימולציה (בדיקות, ניתוח) — הפריים רק מצייר */
     /* מחשב איטי: עד חמישה צעדים של 50 מ״ש לפריים — כדי ששעון המאץ׳ ילך בקצב אמיתי */
     let rem=raw, n=0; do{ const d=Math.min(.05,rem); stepSim(d); rem-=d; n++; }while(rem>1e-4&&n<5);
   }
@@ -15284,12 +15286,17 @@ function fpsTick(now){
 function fpsSet(v){ FPS.on=!!v; FPS.shown=null; try{ localStorage.setItem("bbFps1",v?"1":"0"); }catch(e){}
   if(typeof refToast==="function") refToast(v?"מונה קצב התמונות מוצג":"מונה קצב התמונות הוסתר — מחזירים בחיפוש: ״קצב תמונות״","ok"); }
 on($("fpsChip"),()=>fpsSet(false));
-/* התקדמות דטרמיניסטית בצעד קבוע — לבדיקות ולניתוח */
+/* התקדמות דטרמיניסטית בצעד קבוע — לבדיקות ולניתוח.
+   הלולאה של הפריימים לא מוסיפה צעדים משלה (בשעון הקיר, עד 50 מ״ש כל אחד) בין שתי קריאות קרובות —
+   אחרת התוצאה תלויה בגודל המנות ובמהירות המחשב: מחזור של 30 שנ׳ במנות של 3 שנ׳ קיבל כ־3 שנ׳ ״נוספות״ */
+var advEnd=-1e9;
 function advance(sec,step){
   const d=step||1/120, n=Math.max(1,Math.round(sec/d));
   fastMode=true;
   for(let i=0;i<n;i++){ PADL.tick++; stepSim(d); }   /* v76: בצעד דטרמיניסטי — רשימה לכל צעד */
   fastMode=false;
+  /* הזמן שעבר בשעון הקיר בתוך הלולאה כבר חושב כאן — הפריים הבא לא מריץ אותו שוב (עד רבע שנייה בצעדים גסים של 50 מ״ש) */
+  last=advEnd=performance.now();
 }
 
 
