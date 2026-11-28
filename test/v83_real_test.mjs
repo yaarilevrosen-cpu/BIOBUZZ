@@ -31,10 +31,11 @@ ok(near(r.info.beltMm,150,0.01),'רצועה: 30 שיניים × HTD5 = 150 מ״�
 ok(r.ramp&&r.ramp.t===0.4&&r.ramp.stow===120&&r.piv===2&&r.ang===120,'רמפת הפרח: זמן וזוויות מהקובץ, במצב המתנה בהתחלה, בשני המודלים');
 
 // 435 מול 1150
-const cmp=await page.evaluate(()=>{ const P=__sim.P, o={a:{F:P.intakeF,feed:P.feedTime}};
-  __sim.realOptSet("im",1150); __sim.realOptSet("tm",1150); o.b={F:P.intakeF,feed:P.feedTime};
+const cmp=await page.evaluate(()=>{ const P=__sim.P, S=__sim, I=()=>S.REAL.info, cur=()=>({pull:S.realPullF(),vIn:I().vIn,feed:P.feedTime,mu:P.intakeMu,k:P.intakeK,sq:I().nip.sq,tau:I().nip.tauR,rw:I().rollD/2000}), o={a:cur()};
+  __sim.realOptSet("im",1150); __sim.realOptSet("tm",1150); o.b=cur();
   o.saved=localStorage.getItem("bbReal1"); __sim.realOptSet("im",999); o.bad=__sim.REAL.opt.im; return o; });
-ok(cmp.b.F>cmp.a.F*1.8&&cmp.b.feed<cmp.a.feed,'1150 מושך חזק יותר ומזין מהר יותר ('+cmp.a.F+'→'+cmp.b.F+', '+cmp.a.feed+'→'+cmp.b.feed+')');
+ok(cmp.b.pull<=cmp.a.pull+1e-9&&cmp.b.vIn>cmp.a.vIn*2&&cmp.b.feed<cmp.a.feed,'v84: הכוח לא ∝ מהירות — 435 לא חלש מ־1150 ('+cmp.a.pull.toFixed(2)+' / '+cmp.b.pull.toFixed(2)+' ניוטון), 1150 מהיר יותר ('+cmp.a.vIn.toFixed(2)+'→'+cmp.b.vIn.toFixed(2)+' מ׳/ש׳) ומזין מהר יותר');
+ok(Math.abs(cmp.a.pull-Math.min(cmp.a.mu*cmp.a.k*cmp.a.sq,cmp.a.tau/(cmp.a.rw)))<1e-9,'כוח המשיכה = min(μ·k·δ, מומנט על הגלגלת ÷ רדיוס) ('+cmp.a.pull.toFixed(2)+')');
 ok(/"im":1150/.test(cmp.saved)&&!/part|apollo/.test(cmp.saved),'רק הבחירה נשמרת');
 ok(cmp.bad===1150,'ערך שלא ברשימה לא נבחר');
 const gar=await page.evaluate(()=>__sim.realGarHTML());
@@ -106,18 +107,33 @@ ok(fl1.near435.cap!=null&&Math.abs((fl1.near435.cap-fl1.near435.grab)-fl1.near43
 ok(fl1.near1150.thT<fl1.near435.thT*0.5,'1150 — גרון מהיר יותר ('+fl1.near435.thT.toFixed(3)+'→'+fl1.near1150.thT.toFixed(3)+')');
 ok(fl1.zone.cap!=null&&fl1.zone.vmax<=fl1.zone.vIn/2+0.08,'באזור המשיכה הכדור לא מהיר מחצי ממהירות השפה ('+fl1.zone.vmax.toFixed(2)+' ≤ '+(fl1.zone.vIn/2).toFixed(2)+')');
 
-// ── ריאליזם 2: נכנסים בכדור במהירות מלאה — 435 דוחף, 1150 תופס ──
+// ── ריאליזם 2 (v84): מגע עם מתקף בחלון — לא סף לצעד. במהירות מלאה הגלגלת הגבוהה (זווית מגע גבוהה) תופסת גם ב־435;
+//    עם זווית מגע נמוכה וכדור קפיצי — מהר מדי נהדף, לאט נתפס, ובאותו אופן ב־60, 120 ו־240 צעדים לשנייה ──
 const fl2=await page.evaluate(()=>{ const S=__sim, P=S.P;
   const run=im=>{ S.realOptSet("im",im); S.clearBalls(); S.setClip([]); S.allKeysUp(); S.setPose(0,-60,0); S.setIntake(true);
-    S.addBall("pollen",0,1.4,-60+P.botL/2+40+1.4); const b=S.balls[S.balls.length-1]; let vmax=0, grab=null, t=0, vb=0;   /* vmax: הכדור נע קדימה (+z, נדחף) */
+    S.addBall("pollen",0,1.4,-60+P.botL/2+40+1.4); const b=S.balls[S.balls.length-1]; let vmax=0, grab=null, t=0, vb=0;
     S.key("KeyW",true);
     for(let i=0;i<300;i++){ S.advance(1/120); t+=1/120; if(S.balls.includes(b)){ vmax=Math.max(vmax,b.body.velocity.z); vb=Math.hypot(S.botBody.velocity.x,S.botBody.velocity.z); }
       if(grab==null&&(S.REAL.throat.length||S.clip.length)){ grab=t; break; } }
-    S.allKeysUp(); return {vmax,grab,vb,vs:S.REAL.info.vIn}; };
-  return {a:run(435),b:run(1150)}; });
-ok(fl2.a.vb>0.9*fl2.a.vs&&fl2.a.vmax>fl2.a.vb*0.8,'435 במהירות מלאה ('+fl2.a.vb.toFixed(2)+' מ׳/ש׳ > 0.9×'+fl2.a.vs.toFixed(2)+'): הכדור נדחף קדימה ('+fl2.a.vmax.toFixed(2)+' מ׳/ש׳)');
-ok(fl2.b.grab!=null&&fl2.b.vmax<0.3&&fl2.b.vb<0.9*fl2.b.vs,'1150 תופס בתנועה בלי לדחוף (הכדור קדימה '+fl2.b.vmax.toFixed(2)+' מ׳/ש׳)');
-ok(fl2.a.grab==null||fl2.a.grab>fl2.b.grab+0.03,'435 תופס רק אחרי שהכדור נהדף ('+fl2.a.grab+' מול '+fl2.b.grab+')');
+    S.allKeysUp(); return {vmax,grab,vb,vs:S.REAL.info.vIn,cm:S.realCatchMax(),deg:S.REAL.info.nip.deg}; };
+  const o={a:run(435),b:run(1150)};
+  /* כדור שמתגלגל אל רובוט עומד במהירות u: אותה פיזיקה כמו רובוט שנוסע אל כדור. זווית מגע 25° וכדור קפיצי */
+  S.realOptSet("im",435); const N=S.REAL.info.nip, keep=[N.deg,P.intakeE]; N.deg=25; S.setP("intakeE",0.8);
+  const vs=S.REAL.info.vIn, cm=S.realCatchMax(); o.cm25=cm; o.vs=vs; o.res={};
+  for(const dt of [1/60,1/120,1/240]) for(const k of [0.5,1.6]){ const u=cm*k;
+    S.clearBalls(); S.setClip([]); S.allKeysUp(); S.setPose(0,-20,0); S.botBody.velocity.set(0,0,0); S.setIntake(true);
+    const z0=-20+S.realBump(1)+1+1.4; S.addBall("pollen",0,1.4,z0,{x:0,y:0,z:-u}); const b=S.balls[S.balls.length-1];
+    b.body.angularVelocity.set(-u/b.r,0,0);   /* מתגלגל */
+    let got=null, bounced=false, t=0; for(let i=0;i<Math.round(1.2/dt);i++){ S.advance(dt,dt); t+=dt; if(got==null&&S.REAL.throat.length+S.clip.length) got=t;
+      if(S.balls.includes(b)&&b.body.velocity.z>0.05&&!got) bounced=true; if(got!=null||bounced) break; }
+    o.res[Math.round(1/dt)+"_"+k]={got:got!=null,bounced}; }
+  N.deg=keep[0]; S.setP("intakeE",keep[1]); return o; });
+ok(fl2.a.cm==null&&fl2.a.grab!=null&&fl2.a.vmax<0.3,'435 במהירות מלאה ('+fl2.a.vb.toFixed(2)+' מ׳/ש׳): הגלגלת נוגעת גבוה על הכדור ('+fl2.a.deg+'°) — נתפס בלי לדחוף ('+fl2.a.vmax.toFixed(2)+')');
+ok(fl2.b.grab!=null&&fl2.b.vmax<0.3&&fl2.b.grab<=fl2.a.grab+0.02,'1150 תופס בתנועה ('+fl2.b.grab.toFixed(3)+' מול '+fl2.a.grab.toFixed(3)+' שנ׳)');
+{ const R=fl2.res, ks=Object.keys(R);
+  ok(fl2.cm25>0.05&&fl2.cm25<5,'זווית מגע 25°, אלסטיות 0.8: תופס עד '+fl2.cm25+' מ׳/ש׳ (שפה '+fl2.vs.toFixed(2)+')');
+  ok(ks.filter(k=>/_0.5$/.test(k)).every(k=>R[k].got&&!R[k].bounced),'לאט מהסף — נתפס בכל הצעדים ('+ks.filter(k=>/_0.5$/.test(k)).map(k=>k+':'+(R[k].got?'✓':'✗')).join(' ')+')');
+  ok(ks.filter(k=>/_1.6$/.test(k)).every(k=>!R[k].got&&R[k].bounced),'מהר מהסף — נהדף בכל הצעדים ('+ks.filter(k=>/_1.6$/.test(k)).map(k=>k+':'+(R[k].bounced?'נהדף':'?')).join(' ')+')'); }
 
 // ── ריאליזם 3: הרמפה רק מקרוב ומול הפרח; רק הכדור הנמוך, רק פולן ──
 const fl3=await page.evaluate(()=>{ const S=__sim, P=S.P, f=S.flowers[0], o={ext:S.REAL.ramp.ext,rin:S.realRampIn()};
@@ -231,6 +247,26 @@ ok(near(drv.wMax,drv.vTop/0.32*180/Math.PI,2),'סיבוב מרבי לפי זרו
 const wc=await page.evaluate(async([d,g])=>{ const b=Uint8Array.from(atob(g),c=>c.charCodeAt(0)).buffer;
   d.drive.wheel_centers_mm={x:[-150,130],z:[-160,160]}; await __sim.realLoadTest(d,b); __sim.bldSet(-1,"real"); return __sim.REAL.wheel; },[fakeRobotFull(),G]);
 ok(wc&&near(wc.c[0],-10,0.01)&&near(wc.ly,0.14,1e-4)&&near(wc.lx,0.16,1e-4),'מרכזי גלגלים מהקובץ ('+JSON.stringify(wc)+')');
+
+// ── v84: פלטת הרמפה מהתנוחה בקובץ (שיפוע → גלגול בכובד ⅗·g·sinθ; שטוחה → הנחה במוסך), זמן מהסרוו, חשיפת המצלמה, הגרון לפי ההעברה ──
+const v84=await page.evaluate(async([d0,g])=>{ const S=__sim, cp=o=>JSON.parse(JSON.stringify(o)), buf=Uint8Array.from(atob(g),c=>c.charCodeAt(0)).buffer, o={};
+  const go=async d=>{ await S.realLoadTest(d,buf.slice(0)); S.bldSet(-1,"real"); for(const b of S.BOTS) b.on=false; };
+  o.flat=S.REAL.ramp.slope; o.garFlat=/הנחה: הפלטה שטוחה/.test(S.realGarHTML()); o.exp0=S.tagExp();
+  const a=cp(d0), h=10*Math.PI/360; for(const p of a.parts) if(p.type==="flr") p.quat_wxyz=[Math.cos(h),0,0,Math.sin(h)];
+  Object.assign(a.sim,{ramp_time_s:null,ramp_servo:"axon_max_mk2",ramp_gear_ratio:2,camera_exposure_ms:12,throat_by:"transfer"});
+  await go(a); const R=S.REAL.ramp; o.slope=R.slope; o.t=R.t; o.src=R.src; o.gar=/יורדת אל הרובוט/.test(S.realGarHTML()); o.exp=S.tagExp();
+  o.thV=S.realThroatV(); o.vTr=S.REAL.info.vTr; o.thT=S.realThroatT();
+  /* גלגול בכובד על הפלטה: תאוצה ⅗·g·sinθ לאורך הכיוון אל הגלגלת */
+  const f=S.flowers[0]; S.stageMatch(); S.setClip([]); S.allKeysUp();
+  for(const b of S.balls.slice()){ if(Math.hypot(S.I(b.body.position.x)-f.x,S.I(b.body.position.z)-f.z)>4) S.removeBall(b); }
+  const c=S.P.botL/2+3.5; S.setPose(f.x-f.vx*c,f.z-f.vz*c,Math.atan2(f.vx,f.vz)*180/Math.PI); S.setIntake(true); S.advance(2.5); o.n=S.clip.length+S.REAL.throat.length;
+  await go(cp(d0)); o.back=S.tagExp(); return o; },[D,G]);
+ok(Math.abs(v84.flat)<0.5&&v84.garFlat,'פלטה שטוחה בקובץ ('+v84.flat+'°) — במוסך: ״הנחה: הפלטה שטוחה״, הגלגלת מושכת');
+ok(Math.abs(v84.slope-10)<0.5&&v84.gar,'פלטה מוטה 10° אל הרובוט — שיפוע מהקובץ ('+v84.slope+'°), במוסך: גלגול בכובד');
+ok(Math.abs(v84.t-0.48)<1e-9&&v84.src==="servo",'זמן הרמפה מהסרוו: Axon MAX MK2 0.12 שנ׳/60° × 120° × יחס 2 = '+v84.t+' שנ׳');
+ok(v84.n>=1,'הפולן מתגלגל בכובד על הפלטה אל האיסוף ('+v84.n+')');
+ok(Math.abs(v84.exp0-0.003)<1e-12&&Math.abs(v84.exp-0.012)<1e-12&&Math.abs(v84.back-0.003)<1e-12,'חשיפת המצלמה: 3 מ״ש כברירת מחדל, camera_exposure_ms מהקובץ ('+v84.exp*1000+' מ״ש)');
+ok(Math.abs(v84.thV-v84.vTr)<1e-12,'throat_by=transfer: הגרון במהירות של ההעברה ('+v84.thV.toFixed(2)+' מ׳/ש׳, '+v84.thT.toFixed(3)+' שנ׳)');
 
 ok(realErrs(errs).length===0,'אין שגיאות: '+realErrs(errs).slice(0,3).join(' | '));
 await browser.close(); done('v83_real');
