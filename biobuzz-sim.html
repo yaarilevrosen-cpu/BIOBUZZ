@@ -22542,7 +22542,7 @@ async function realAccAct(a,b){
 if(window.__sim) try{ Object.defineProperty(window.__sim,"lock",{get(){ return lock; },set(v){ lock=v; },configurable:true}); }catch(e){}   /* v83: בדיקת המעבדה קוראת את הנעילה */
 if(window.__sim) Object.assign(window.__sim,{REAL,realDerive,realSet,realBoot,realOk,realPrim,realAccHTML,
   realOptSet,realGarHTML,realFlowerAhead,realRampDown,realInFlower,realFlowerGeo,realFlowerOk,realRampIn,realThroatT,realRampSweep,realRampPose,tagCalc,
-  SPECOF,LAB,LAB_K,LAB_SC,labLane,labFlowerPose,labOpen,labUI,labSeed,labPair,labVerdict,labTcrit,labCompare,labSensitivity,labSrc,labSign,labSignVerdict,labWorld,labCycle,labCan,setLang:l=>langSet(l),
+  SPECOF,LAB,LAB_M,LAB_K,LAB_SC,labLane,labFlowerPose,labOpen,labUI,labSeed,labPair,labVerdict,labTcrit,labCompare,labSensitivity,labSrc,labSign,labSignVerdict,labWorld,labCycle,labCan,setLang:l=>langSet(l),
   /* בדיקות בלבד: טוענים רובוט מקובץ מקומי בלי האפליקציה */
   realLoadTest:async(data,glb)=>{ if(!(navigator.webdriver||(window.bbApp&&bbApp.test))) return false;
     if(data==null){ realSet(null); return true; }
