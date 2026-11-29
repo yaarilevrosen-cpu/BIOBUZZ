@@ -1381,7 +1381,10 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;k("promise: "+(
   .sctSb{display:flex; flex-wrap:wrap; gap:4px; font-style:normal} .sctSb span{font-size:11px; padding:1px 6px; border-radius:9px; background:rgba(127,127,127,.16)}
   .linkBtn{background:none; border:0; padding:0 4px; font-size:12px; text-decoration:underline; cursor:pointer; color:inherit; opacity:.8}
   .sctLive{font-size:12px; opacity:.9; margin:6px 0} .sctCloud{margin:6px 0} .sctCloud summary{cursor:pointer; font-size:13px}
-  .sctQrRow input{flex:1; min-width:0} .sctCam video{width:100%; max-height:220px; border-radius:8px; background:#000}
+  .sctQrRow input{flex:1; min-width:0}
+  .sctPin{margin:6px 0 4px} .sctPin label{display:block; font-weight:700; margin-bottom:4px}
+  .sctPinRow{display:flex; gap:6px; align-items:stretch} .sctPinRow input{flex:1 1 auto; width:100%; min-width:0; font-size:24px; letter-spacing:.12em; text-align:center; padding:8px 6px; direction:ltr; font-variant-numeric:tabular-nums} .sctPinRow button{flex:0 0 auto; width:auto}
+  .sctMore{margin:6px 0} .sctMore summary{cursor:pointer; font-size:12px; opacity:.85} .sctCam video{width:100%; max-height:220px; border-radius:8px; background:#000}
   .sctRows{display:grid; gap:6px; margin:8px 0} .sctRow{display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:7px 10px; border:1px solid var(--line2); border-radius:10px; font-size:13px}
   .sctRow small{color:var(--muted); flex:1 1 220px} .sctRow em{font-style:normal; font-size:11px; color:var(--muted); flex:1 1 100%}
   .sctT{font-weight:700; color:var(--accent)} .sctBtns{display:flex; gap:6px; flex:1 1 100%} .sctBtns button{flex:0 0 auto; width:auto; font-size:11.5px; padding:3px 9px} .sctC{font-size:11px; padding:1px 6px; border-radius:8px; background:rgba(53,214,164,.15); color:#35d6a4}
@@ -3364,6 +3367,7 @@ try{ window.__bbWizFresh=!["bbWizard1","bbQual1","bbUiMode1","bbTour1","bbSeason
 <script type="application/json" id="i18nX_v83real" data-i18n>{"(לפי הסרוו)": "(from the servo)", "(משוער)": "(estimated)", "📷 מזהה תגים:": "📷 Tags seen:", "📷 לא מזהה תגים": "📷 No tags seen", "מנוע האיסוף": "Intake motor", "גלגלת": "Roller", "מ׳/ש׳ · כוח משיכה ×": "m/s · pull ×", "מנוע ההעברה": "Transfer motor", "מ׳/ש׳ · כדור הבא מוכן אחרי": "m/s · next ball ready after", "שנ׳ (או ההתאוששות של הגלגל, מה שארוך יותר)": "s (or the flywheel recovery, whichever is longer)", "🌼 רמפת הפרח:": "🌼 Flower ramp:", "שנ׳ לתנועה מלאה": "s for a full swing", "· יורדת לבד כשהאיסוף פועל מול פרח": "· drops by itself when the intake runs facing a flower", "🏆 לבדוק על הרובוט האמיתי": "🏆 Try on the real robot", "המצלמה של הרובוט — לחיצה מראה מה היא רואה": "The robot's camera — click to see what it sees", "מגע בכדור": "Ball contact", "″ מהפגוש · גרון": "″ from the bumper · throat", "שנ׳ · תופס בנסיעה עד": "s · grabs on the move up to", "מ׳/ש׳": "m/s", "· בולטת": "· sticks out", "″ מהפגוש": "″ past the bumper", "🌼 בלי רמפת פרח — לא אוספים מהפרח": "🌼 No flower ramp — no pickup from the flower", "הפלטה יורדת מתחת לרצפה בדרך להמתנה:": "The plate dips below the floor on its way to stow:", "מ״מ ב־": "mm at", "במצב המתנה הפלטה יוצאת מהקובייה של 18″ ב־": "In stow the plate leaves the 18″ cube by", "מ״מ": "mm", "— כדאי לבדוק את הציר או את הזוויות בקובץ": "— check the axis or the angles in the file"}</script>
 <script type="application/json" id="i18nX_v86robust" data-i18n>{"המודל לא מתאים לקובץ הנתונים — רואים את החלקים הפשוטים": "The model doesn't match the data file — showing the simple shapes", "הקובץ החדש ייטען בסוף המאץ׳": "The new file loads at the end of the match", "במשחק משותף שאר השחקנים רואים רובוט כללי — הרובוט של הקבוצה לא נשלח": "In a shared game the other players see a generic robot — the team's robot isn't sent", "ערכים שלא התקבלו מהקובץ": "Values not taken from the file", "ערך המעבדה": "the lab value", "לא מספר": "not a number", "אפס או שלילי": "zero or negative", "רחוק מאוד מהטווח": "far outside the range", "הוגבל לטווח": "limited to the range", "המתנה והורדה כמעט באותה זווית — בלי רמפה": "Stowed and deployed at almost the same angle — no ramp"}</script>
 <script type="application/json" id="i18nX_v83privacy" data-i18n>{"🏆 זה הרובוט של הקבוצה — רק הקובץ שלו משנה אותו": "🏆 This is the team's robot — only its file changes it", "🏆 הרובוט של הקבוצה — רק הקובץ שלו משנה אותו": "🏆 The team's robot — only its file changes it", "קוטר הגלגלת": "Roller diameter", "מהירות השפה": "Rim speed", "כוח המשיכה": "Pull", "מהירות הרצועה": "Belt speed", "הכדור הבא מוכן אחרי": "Next ball ready after", "או אחרי ההתאוששות של הגלגל, מה שארוך יותר": "or after the flywheel recovers, whichever is longer", "רמפת הפרח, זמן לתנועה מלאה": "Flower ramp, full swing time", "לפי הסרוו": "from the servo", "משוער": "estimated", "הרמפה יורדת לבד כשהאיסוף פועל מול פרח": "The ramp drops by itself when the intake runs facing a flower", "📷 תגים שהמצלמה מזהה": "📷 Tags the camera sees", "✓ הועלה": "✓ Uploaded", "חלקים": "Parts", "כל חברי הקבוצה יקבלו אותו בסנכרון הבא": "every team member gets it on the next sync", "קובץ הרובוט לא תקין — הרובוט לא נטען": "The robot file is invalid — the robot wasn't loaded", "מגע בכדור": "Ball contact", "″ מהפגוש": "″ from the bumper", "זמן בגרון": "Time in the throat", "תופס בנסיעה עד": "Grabs while driving up to", "בולטת מהפגוש": "Sticks out past the bumper", "🌼 בלי רמפת פרח — לא אוספים מהפרח": "🌼 No flower ramp — no pickup from the flower", "הפלטה יורדת מתחת לרצפה בדרך להמתנה": "The plate dips below the floor on its way to standby", "במצב המתנה הפלטה יוצאת מהקובייה של 18″": "In standby the plate sticks out of the 18″ cube", "כדאי לבדוק את הציר או את הזוויות בקובץ": "Worth checking the axle or the angles in the file", "מ״מ": "mm", "שנ׳": "s", "מ׳/ש׳": "m/s"}</script>
+<script type="application/json" id="i18nX_v87pin" data-i18n>{"הסקאוטינג החליף קוד. להקליד 6 ספרות חדשות": "The scouting app changed the code. Type 6 new digits", "☁ הסקאוטינג החליף קוד. להקליד 6 ספרות חדשות": "☁ The scouting app changed the code. Type 6 new digits", "צריך בדיוק 6 ספרות (אפשר עם רווח או מקף באמצע)": "Exactly 6 digits are needed (a space or dash in the middle is fine)", "אין חיבור לענן של הסקאוטינג — לבדוק את האינטרנט ולנסות שוב": "No connection to the scouting cloud — check the internet and try again", "הענן של הסקאוטינג עוד לא מכיר קוד של 6 ספרות — צריך לעדכן אותו": "The scouting cloud doesn't support 6-digit codes yet — it needs an update", "הספרות לא נכונות — לבדוק ולהקליד שוב": "Wrong digits — check and type them again", "הקוד פג או כבר נוצל — לבקש מהמנהל קוד חדש": "The code expired or was already used — ask the manager for a new one", "🟡 מתעדכן כל דקה": "🟡 Updates every minute", "☁ בודק כל דקה": "☁ Checking every minute", "רק נקטר": "nectar only", "🍯 רק נקטר": "🍯 Nectar only", "🌼 רק פולן": "🌼 Pollen only", "קוד של 6 ספרות": "6-digit code", "קוד של 6 ספרות מאתר הסקאוטינג": "6-digit code from the scouting site", "מקלידים כאן את 6 הספרות מאתר הסקאוטינג": "Type the 6 digits from the scouting site here", "☁ מתחבר לסקאוטינג עם 6 הספרות": "☁ Connecting to scouting with the 6 digits", "🍯 נקטר ב־": "🍯 Nectar in ", "% מהמאצ׳ים": "% of matches", "המנהל לוחץ באתר הסקאוטינג על ״קוד חיבור חדש״, ועל המסך מופיעות 6 ספרות. מקלידים אותן כאן פעם אחת — הן תקפות 10 דקות.": "The manager clicks “New connection code” on the scouting site and 6 digits appear on the screen. Type them here once — they are valid for 10 minutes.", "עוד דרכים להתחבר — קוד ארוך או פרטים ביד": "More ways to connect — a long code or details by hand", "קוד ארוך מאפליקציית הסקאוטינג (הגדרות ← קוד חיבור לסימולטור) ממלא את כל הפרטים. אפשר גם לסרוק אותו במצלמה למטה. בקוד הישן יש סיסמה — לא שולחים אותו בקבוצה.": "A long code from the scouting app (Settings → Simulator connection code) fills in all the details. You can also scan it with the camera below. The old code contains a password — don't share it in the group.", "מתחבר…": "Connecting…", "מטח כל ": "volley every "}</script>
 <script type="application/json" id="i18nX_v84cal" data-i18n>{"🎛 כיול הרובוט של הקבוצה": "🎛 Team robot calibration", "🎛 כיול הרובוט — ברירת המחדל של הקבוצה": "🎛 Robot calibration — the team's defaults", "קודם מעלים את הרובוט ובוחרים אותו במוסך": "First upload the robot and pick it in the garage", "מה שתשמור כאן נהיה ברירת המחדל של כל חברי הקבוצה. שדה ריק — לפי הקובץ והפיזיקה. כל שינוי נראה מיד בסימולטור, עוד לפני ששומרים.": "What you save here becomes the default for every team member. An empty field follows the file and the physics. Every change shows in the simulator right away, even before saving.", "את הכיול קובע מי שפתח את הקבוצה. כאן אפשר לנסות ערכים — הם לא נשמרים.": "The team's creator sets the calibration. You can try values here — they aren't saved.", "ירי": "Shooting", "איסוף": "Intake", "נהיגה": "Driving", "זמן בין כדורים במטח": "Time between balls in a volley", "זמן עלייה של גלגל הירי מעמידה": "Shooter wheel spin-up from rest", "זמן התאוששות אחרי ירייה": "Recovery after a shot", "סף ״מוכן לירות״ (טיקים לשנייה)": "“Ready to fire” band (ticks per second)", "זמן איסוף כדור": "Ball intake time", "זמן תנועה של רמפת הפרח": "Flower ramp travel time", "מהירות מרבית": "Top speed", "מהירות סיבוב מרבית": "Top turn rate", "אחיזת הגלגלים": "Wheel grip", "יעילות נסיעה הצידה": "Strafe efficiency", "מתח הסוללה": "Battery voltage", "שנ׳": "s", "מ׳/ש׳": "m/s", "°/ש׳": "°/s", "וולט": "V", "שמור לקבוצה": "Saved for the team", "לפי הקובץ": "From the file", "עכשיו": "Now", "💾 שמור לכל הקבוצה": "💾 Save for the whole team", "בטל שינויים": "Undo changes", "חזרה לערכי הקובץ": "Back to the file's values", "רק מי שפתח את הקבוצה שומר, ורק באפליקציה": "Only the team's creator can save, and only in the app", "שומרים בין מאצ׳ים — עצרו קודם את המאץ׳": "Save between matches — stop the match first", "שומר…": "Saving…", "לא הצליח": "Didn't work", "✓ נשמר — כל חברי הקבוצה יקבלו את זה בסנכרון הבא": "✓ Saved — every team member gets it on the next sync", "בטוח?": "Sure?"}</script>
 <script type="application/json" id="i18nX_v83lab" data-i18n>{"🔬 מעבדת החלטות — הרובוט של הקבוצה": "🔬 Decision lab — the team's robot", "🔬 מעבדת החלטות — להשוות הגדרות": "🔬 Decision lab — compare setups", "כל ריצה היא פיזיקה מלאה של הסימולטור. שתי ההגדרות מקבלות בדיוק את אותם כדורים, אותה סטייה בעמידה ואותה אקראיות — ולכן ההפרש הוא של הרובוט ולא של המזל.": "Every run is the simulator's full physics. Both setups get exactly the same balls, the same pose error and the same randomness — so the difference comes from the robot, not from luck.", "בוחרים במוסך את הרובוט של הקבוצה ואז פותחים את המעבדה": "Pick the team's robot in the garage, then open the lab", "המעבדה רצה בין מאצ׳ים — עצרו קודם את המאץ׳": "The lab runs between matches — stop the match first", "במשחק משותף כאורחים אי אפשר להריץ את המעבדה": "You can't run the lab as a guest in a shared game", "המחולל או המתכנן רצים — חכו שיסיימו": "The generator or planner is running — wait for it to finish", "מסלול רץ עכשיו — עצרו אותו קודם": "A path is running — stop it first", "הגדרה א׳": "Setup A", "הגדרה ב׳": "Setup B", "איסוף": "Intake", "העברה": "Transfer", "ריצות לכל הגדרה": "Runs per setup", "איסוף מהרצפה, סטיק מלא": "Floor pickup, full stick", "איסוף מהרצפה, חצי סטיק": "Floor pickup, half stick", "איסוף מהפרח": "Flower pickup", "מטח": "Volley", "נסיעה של 6 רגל": "6 ft drive", "אוטונומי 30 שנ׳ (איטי)": "30 s autonomous (slow)", "▶ השוואה": "▶ Compare", "📊 מה הכי משפיע": "📊 What matters most", "עצור": "Stop", "נשארו בערך": "About", "שנ׳": "s", "תוצאות": "Results", "א׳": "A", "ב׳": "B", "ריצות": "runs", "מדד": "Measure", "ב׳ פחות א׳ (95%)": "B minus A (95%)", "איסוף 4 מהרצפה, סטיק מלא": "Pick up 4 from the floor, full stick", "כדורים שנאספו בסטיק מלא": "Balls picked up at full stick", "איסוף 4 מהרצפה, חצי סטיק": "Pick up 4 from the floor, half stick", "כדורים מהפרח": "Balls from the flower", "עד הירייה הראשונה מגלגל עומד": "To the first shot from a stopped wheel", "מטח, מהירייה הראשונה לאחרונה": "Volley, first shot to last", "פגיעות במטח": "Hits in the volley", "נסיעה של 6 רגל מעמידה": "6 ft drive from a standstill", "מחזור משוער: פרח, נסיעה, מטח וחזרה": "Estimated cycle: flower, drive, volley and back", "נקודות באוטונומי של 30 שנ׳": "Points in a 30 s autonomous", "צריך לפחות 2 ריצות": "Needs at least 2 runs", "בתוך הרעש": "Within the noise", "ב׳ עדיף": "B is better", "א׳ עדיף": "A is better", "״בתוך הרעש״ — ההפרש קטן מהפיזור בין הריצות, ואי אפשר להסיק ממנו. המחזור המשוער הוא סכום הזמנים של התרחישים, לא משחק שלם.": "“Within the noise” — the difference is smaller than the spread between runs, so you can't conclude anything from it. The estimated cycle is the sum of the scenario times, not a full match.", "מה הכי משפיע על זמן המחזור": "What affects the cycle time most", "כל מקדם ±20%": "each constant ±20%", "מחזור בסיס": "Base cycle", "בסיס": "Base", "כתום: המקדם קטן ב־20%. כחול: גדול ב־20%. מה שבראש הרשימה — הכי שווה למדוד ברובוט האמיתי.": "Orange: the constant 20% lower. Blue: 20% higher. The top of the list is most worth measuring on the real robot.", "מה למדוד ברובוט": "What to measure on the robot", "מאיפה המספרים בקובץ": "Where the file's numbers come from", "נמדד ברובוט": "Measured on the robot", "מהמודל": "From the model", "מגיליון יצרן": "From a datasheet", "מהקפטן": "From the captain", "הערכה": "Estimate", "חסר בקובץ — הסימולטור מניח": "Missing from the file — the simulator assumes", "מה שמסומן ״הערכה״ או ״חסר״ — ההחלטה עליו טובה רק כמו ההנחה. כדאי למדוד את החשובים ברובוט ולעדכן את הקובץ.": "Anything marked “estimate” or “missing” — a decision based on it is only as good as the assumption. Measure the important ones on the robot and update the file.", "אחיזת הגלגלים במרצפת": "Wheel grip on the tiles", "החלקה בין גלגל הירי לכדור": "Slip between the shooter wheel and the ball", "אינרציית גלגל הירי": "Shooter wheel inertia", "עוצמת הסיבוב באוויר": "Spin effect in the air", "גרר האוויר על הכדור": "Air drag on the ball", "חיכוך הכדור במרצפת": "Ball friction on the tiles", "התנגדות הסוללה": "Battery resistance", "לדחוף קיר ולמדוד זמן ל־12 רגל מעמידה (סטופר או אודומטריה)": "Push a wall, and time 12 ft from a standstill (stopwatch or odometry)", "לצלם בהילוך איטי כדור יוצא בשלושה סל״ד ולמדוד את מהירות היציאה": "Film a ball leaving in slow motion at three RPMs and measure the exit speed", "יומן מקודד של גלגל הירי: כמה זמן עולה לסל״ד וכמה הוא יורד בכל ירייה": "Encoder log of the shooter wheel: how long it takes to reach speed and how much it drops per shot", "לירות 10 כדורים ממרחק קבוע ולסמן איפה הם נוחתים": "Shoot 10 balls from a fixed distance and mark where they land", "אותה מדידה: נקודות נחיתה משני מרחקים": "Same measurement: landing points from two distances", "לצלם איסוף של כדור מהרצפה ולמדוד את זמן הבליעה": "Film a floor pickup and measure how long the intake takes", "למדוד מתח בעמידה ובדחיפת קיר (מהמסך של הנהג)": "Measure the voltage standing still and while pushing a wall (from the driver screen)", "נעצר": "Stopped", "הצליח לאסוף את כולם בסטיק מלא": "Picked up all of them at full stick", "הצליח לאסוף את כולם בחצי סטיק": "Picked up all of them at half stick", "הבדל זניח": "Negligible difference", "״בתוך הרעש״ — ההפרש קטן מהפיזור בין הריצות, ואי אפשר להסיק ממנו. ״הבדל זניח״ — ההפרש אמיתי אבל קטן מ־2% מהזמן. המחזור המשוער הוא סכום הזמנים של התרחישים, לא משחק שלם.": "“Within the noise” — the difference is smaller than the spread between runs, so you can't conclude anything from it. “Negligible difference” — the difference is real but smaller than 2% of the time. The estimated cycle is the sum of the scenario times, not a full match.", "זמן מחזור משוער": "Estimated cycle time", "תלוי ב: כל ההנחות של האיסוף, הירי וההנעה": "Depends on: all the intake, shooter and drive assumptions", "תלוי ב: כלל התפיסה, כוח המשיכה של האיסוף, הגרון ואחיזת הגלגלים": "Depends on: the grab rule, the intake pull force, the throat and wheel grip", "תלוי ב: הרמפה, מהירות הגישה, כלל התפיסה והגרון": "Depends on: the ramp, the approach speed, the grab rule and the throat", "תלוי ב: אינרציית גלגל הירי, מנועי הירי והסוללה": "Depends on: shooter wheel inertia, the shooter motors and the battery", "תלוי ב: זמן ההזנה (נוסחת ההעברה) וההתאוששות של גלגל הירי": "Depends on: the feed time (transfer formula) and shooter wheel recovery", "תלוי ב: ההחלקה בין הגלגל לכדור, הסיבוב באוויר והגרר": "Depends on: wheel-to-ball slip, spin in the air and drag", "תלוי ב: אחיזת הגלגלים, מנועי ההנעה והסוללה": "Depends on: wheel grip, the drive motors and the battery", "כוח המשיכה של האיסוף (מקדם הנוסחה)": "Intake pull force (formula factor)", "לצלם כדור שנמשך אל הגלגלת ולמדוד כמה מהר הוא מגיע אליה": "Film a ball being pulled into the roller and measure how fast it gets there", "זמן ההזנה בין יריות (נוסחת ההעברה)": "Feed time between shots (transfer formula)", "לצלם מטח בהילוך איטי ולמדוד את הזמן בין כדור לכדור": "Film a volley in slow motion and measure the time between balls", "הדרך בגרון (נוסחת זמן הבליעה)": "Throat path length (swallow-time formula)", "לצלם כדור מהגלגלת עד ההעברה ולמדוד כמה זמן הוא עובר": "Film a ball from the roller to the transfer and measure how long it takes", "מקליטים עכשיו — עצרו את ההקלטה קודם": "Recording now — stop the recording first", "קבוע במודל: זהה": "Fixed in the model: identical", "קבוע במודל: שונה ב־{x}": "Fixed in the model: differs by {x}", "זהה בכל הזוגות": "Identical in every pair", "הרובוט הוחלף באמצע — המעבדה נעצרה והתוצאה נמחקה": "The robot was replaced midway — the lab stopped and the result was discarded", "כל ריצה היא פיזיקה מלאה של הסימולטור. שתי ההגדרות מקבלות בדיוק את אותם כדורים, אותה סטייה בעמידה ואותה אקראיות — ולכן ההפרש בא מהמודל של הרובוט, לא מהמזל. המודל עצמו יכול לטעות, ולכן יש ״מה יכול להפוך את ההחלטה״.": "Every run is the simulator's full physics. Both setups get exactly the same balls, the same pose error and the same randomness — so the difference comes from the robot's model, not from luck. The model itself can be wrong, which is why there is “What could flip the decision”.", "עולם לא ודאי": "Uncertain world", "עולם לא ודאי: בכל ריצה מוגרלים גם הסוללה (12.4–13.8 וולט), האחיזה והחיכוך (±20%), הגישה לפרח ומרחק הירי — אותו עולם לשתי ההגדרות, כדי שההחלטה תחזיק גם כשהמספרים בקובץ לא מדויקים.": "Uncertain world: each run also draws the battery (12.4–13.8 V), grip and friction (±20%), the flower approach and the shooting distance — the same world for both setups, so the decision holds even when the file's numbers aren't exact.", "📊 מה יכול להפוך את ההחלטה": "📊 What could flip the decision", "א׳ נכשל {x}": "A failed {x}", "ב׳ נכשל {x}": "B failed {x}", "ב׳ הצליח כשא׳ נכשל: {b}, להפך: {c}": "B succeeded where A failed: {b}, the reverse: {c}", "ב׳ טוב יותר ב־{x}% מהעולמות": "B is better in {x}% of the worlds", "המדד הראשי": "Primary measure", "כולל: איסוף (ממוצע של הפרח והרצפה, הטוב מבין סטיק מלא וחצי סטיק), ההמתנה לגלגל הירי שנשארת אחרי הנסיעה, מטח ושתי נסיעות של 6 רגל.": "Includes: pickup (the average of the flower and the floor, the better of full and half stick), the shooter-wheel wait left after the drive, a volley and two 6 ft drives.", "לא כולל: סיבוב וכיוון, חסימות של יריבים, טעויות נהג, ניסיון חוזר אחרי החמצה ומשחק שלם.": "Excludes: turning and aiming, opponent defense, driver mistakes, retrying after a miss, and a full match.", "מדדים משניים": "Secondary measures", "״בתוך הרעש״ — ההפרש קטן מהפיזור בין הריצות, ואי אפשר להסיק ממנו. ״הבדל זניח״ — ההפרש אמיתי אבל קטן מ־2% מהזמן. ״קבוע במודל״ — אותו הפרש בכל זוג, כלומר המודל קובע אותו ואין רעש לבדוק מולו.": "“Within the noise” — the difference is smaller than the spread between runs, so you can't conclude anything from it. “Negligible difference” — the difference is real but smaller than 2% of the time. “Fixed in the model” — the same difference in every pair, so the model sets it and there is no noise to test it against.", "כישלון באיסוף נספר כזמן המרבי של התרחיש (9 שנ׳ ברצפה, 8 בפרח). הצלחה נבדקת לפי הזוגות שבהם רק הגדרה אחת הצליחה (מבחן סימן), לא לפי ממוצע.": "A failed pickup counts as the scenario's maximum time (9 s on the floor, 8 at the flower). Success is judged by the pairs where only one setup succeeded (a sign test), not by an average.", "זמן ריצה: {x} שנ׳": "Run time: {x} s", "מה יכול להפוך את ההחלטה": "What could flip the decision", "ההחלטה בבסיס, זמן מחזור משוער": "Base decision, estimated cycle time", "ב׳ פחות א׳": "B minus A", "יכול להפוך את ההחלטה: כן": "Could flip the decision: yes", "יכול להפוך את ההחלטה: לא": "Could flip the decision: no", "כתום: המקדם קטן ב־20%. כחול: גדול ב־20%. האורך — כמה ההפרש בין ב׳ לא׳ זז. המספרים — ההפרש החדש (ב׳ פחות א׳, שנ׳). ״כן״ — באחד הכיוונים הפסיקה משתנה. בהחלקה 0: ±0.02 בערך מוחלט.": "Orange: the constant 20% lower. Blue: 20% higher. The length — how much the difference between B and A moves. The numbers — the new difference (B minus A, s). “Yes” — in one of the directions the verdict changes. With zero slip: ±0.02 in absolute terms.", "שמות השדות בקובץ": "Field names in the file", "כיוון הירי": "Aiming", "האוטונומי": "Autonomous", "סיבוב אחורי": "Backspin", "סוג הכדורים": "Ball type", "מתח הסוללה": "Battery voltage", "שדה הראייה של המצלמה לרוחב": "Camera horizontal field of view", "שדה הראייה של המצלמה לגובה": "Camera vertical field of view", "הטיית המצלמה": "Camera tilt", "מיקום המצלמה": "Camera position", "רזולוציית המצלמה": "Camera resolution", "שימושי המצלמה": "Camera uses", "קיבולת המחסנית": "Magazine capacity", "מרכז המסה": "Center of mass", "דחיסת הכדור": "Ball compression", "מהירות מנוע ההנעה": "Drive motor speed", "זרם העצירה של מנוע ההנעה": "Drive motor stall current", "מומנט העצירה של מנוע ההנעה": "Drive motor stall torque", "מספר מנועי ההנעה": "Number of drive motors", "יחס ההנעה": "Drive ratio", "זווית היציאה": "Exit angle", "כיוון היציאה": "Exit direction", "נקודת היציאה": "Exit point", "טבלת מהירות היציאה": "Exit speed table", "זמן ההזנה": "Feed time", "מסת גלגל הירי": "Shooter wheel mass", "איסוף מהרצפה": "Floor pickup", "איסוף מאזור הטעינה": "Loading zone pickup", "מה קורה כשהמחסנית מלאה": "What happens when the magazine is full", "אחיזת הגלגלים": "Wheel grip", "שיטת ההזנה": "Feed method", "גובה ציר האיסוף": "Intake axle height", "כוח האיסוף": "Intake force", "מרווח האיסוף": "Intake gap", "טווח האיסוף": "Intake reach", "מהירות מנוע האיסוף": "Intake motor speed", "צד האיסוף": "Intake side", "זמן האיסוף": "Intake time", "רוחב האיסוף": "Intake width", "יחס האיסוף": "Intake ratio", "אפשרויות מנוע האיסוף": "Intake motor options", "מסת הרובוט": "Robot mass", "מהירות מרבית": "Max speed", "הערות": "Notes", "חניה": "Parking", "ציר הרמפה": "Ramp axis", "זווית הרמפה למטה": "Ramp down angle", "כמה הרמפה בולטת": "How far the ramp sticks out", "זווית הרמפה למעלה": "Ramp up angle", "זמן הורדת הרמפה": "Ramp lowering time", "תיאור הרמפה": "Ramp description", "זמן ההתאוששות של גלגל הירי": "Shooter wheel recovery time", "מהירות מנוע הירי": "Shooter motor speed", "מומנט העצירה של מנוע הירי": "Shooter motor stall torque", "זרם העצירה של מנוע הירי": "Shooter motor stall current", "מספר מנועי הירי": "Number of shooter motors", "יחס הירי": "Shooter ratio", "סל״ד הירי": "Shot RPM", "החלקת הכדור": "Ball slip", "תקרת המהירות בתוכנה": "Software speed cap", "זמן העלייה לסל״ד": "Spin-up time", "יעילות התנועה הצידה": "Strafe efficiency", "מהירות מנוע ההעברה": "Transfer motor speed", "זמן ההעברה": "Transfer time", "יחס ההעברה": "Transfer ratio", "אפשרויות מנוע ההעברה": "Transfer motor options", "רצועת ההעברה לסיבוב": "Transfer belt per revolution", "מהירות הסיבוב": "Turn rate", "גודל המטח": "Volley size", "קוטר הגלגלים": "Wheel diameter", "חיכוך גלגלת האיסוף בכדור (כלל התפיסה)": "Intake roller friction on the ball (grab rule)", "לצלם בהילוך איטי את הרובוט נכנס בכדור בשתי מהירויות ולראות מתי הגלגלת תופסת ומתי דוחפת": "Film the robot driving into a ball at two speeds in slow motion and see when the roller grabs and when it pushes", "קשיחות הגלגלת הגמישה": "Compliant roller stiffness", "ללחוץ כדור אל הגלגלת עם משקל ידוע ולמדוד כמה היא נדחסת": "Press a ball into the roller with a known weight and measure how much it compresses", "הפסדי האנרגיה בירייה": "Energy loss per shot", "יומן מקודד של גלגל הירי: כמה הסל״ד יורד בכל ירייה": "Encoder log of the shooter wheel: how much the RPM drops on each shot", "משך המגע בגלגלת בפגיעה": "Roller contact time on impact", "לצלם בהילוך איטי מהיר את הכדור פוגע בגלגלת ולספור כמה זמן הוא נוגע בה": "Film the ball hitting the roller in high-speed slow motion and count how long it touches it", "האלסטיות של הכדור מול הגלגלת": "Ball elasticity against the roller", "להפיל כדור על הגלגלת העומדת ממקום קבוע ולמדוד לאיזה גובה הוא קופץ": "Drop a ball onto the stopped roller from a fixed height and measure how high it bounces", "לירות כדורים משני מרחקים ולסמן איפה הם נוחתים": "Shoot balls from two distances and mark where they land", "חימום": "Warm-up", "רמפת הפרח (למטה / למעלה)": "Flower ramp (down / up)", "🌼 הפלטה למטה": "🌼 Plate down", "🌼 הפלטה למעלה": "🌼 Plate up"}</script>
 <script type="application/json" id="i18nX_v84phys" data-i18n>{"סף ״מוכן לירות״ של גלגל הירי": "Shooter wheel “ready to fire” band", "מקדם P בבקר גלגל הירי": "Shooter wheel controller P gain", "הזנה קדימה בבקר גלגל הירי": "Shooter wheel controller feed-forward", "מקדם גרר של פולן (הרובוט האמיתי)": "Pollen drag coefficient (real robot)", "הפסדי אנרגיה בירייה, פי האנרגיה של הכדור": "Energy lost per shot, × the ball's energy", "פיזור זווית היציאה (סטיית תקן)": "Launch angle scatter (std. dev.)", "פיזור כיוון היציאה לצדדים (סטיית תקן)": "Sideways launch direction scatter (std. dev.)", "פיזור מהירות היציאה (סטיית תקן)": "Exit speed scatter (std. dev.)", "חיכוך גלגלת האיסוף בכדור": "Intake roller friction on the ball", "קשיחות הגלגלת הגמישה": "Compliant roller stiffness", "משך המגע בגלגלת בפגיעה": "Roller contact time on impact", "אלסטיות הכדור מול הגלגלת": "Ball restitution against the roller", "זמן חשיפה של המצלמה": "Camera exposure time", "טיקים/ש׳": "ticks/s", "ניוטון/מ״מ": "N/mm", "מ״ש": "ms", "ניוטון": "N", "משוער": "estimated", "לפי ההעברה": "by the transfer", "תופס בכל מהירות נסיעה": "catches at any driving speed", "תופס בנסיעה עד": "catches while driving up to", "זווית המגע מעל האופק": "Contact angle above horizontal", "דחיסה מתחת לגלגלת": "Squeeze under the roller", "🌼 הפלטה יורדת אל הרובוט": "🌼 The plate slopes down toward the robot", "הכדור מתגלגל אליו בכובד (⅗·g·sinθ)": "the ball rolls to it under gravity (⅗·g·sinθ)", "🌼 הנחה: הפלטה שטוחה": "🌼 Assumption: the plate is flat", "הגלגלת, דרך הפלטה, מושכת את הכדור עד חצי ממהירות השפה": "the roller, through the plate, pulls the ball at up to half its rim speed", "טווח ירי מינימלי": "Minimum shooting range", "עד סל״ד מאפס": "Spin-up from zero", "ירידה בירייה": "Drop per shot", "התאוששות": "Recovery", "סף ״מוכן לירות״": "“Ready to fire” band", "הגלגל כויל מזמנים שנמדדו": "wheel calibrated from measured times"}</script>
@@ -15866,10 +15870,14 @@ function botFaultTick(b,dt){
   /* v81 (ממצא של 04): ההגרלה הזאת קורית רק אחרי שהרובוט כבר הגיע, אז מחלקים בסיכוי שהוא הגיע — אחרת הסיכוי הכולל יוצא נמוך מדי */
   /* v76: רובוט מהסקאוטינג עם אמינות נמוכה — תקלה אחת לכל היותר במאץ׳, בסיכוי לפי האמינות שנמדדה (גם כשתקלות הבוטים כבויות) */
   /* v77: האמינות של 04 כוללת גם ״לא הגיע״ — את זה כבר מגריל המוח (noShowP), אז כאן רק ״נתקע״ */
-  const sp=!FAULT.bots&&typeof SCT!=="undefined"&&SCT&&SCT.on&&b.prof&&b.prof.rel!=null&&b.prof.rel<0.99;
+  /* v87 (04): תקלה (breakdown_share) וניתוק (disconnect_share) נמדדים בנפרד — כשיש אותם: תקלה ארוכה בסיכוי של התקלה, וניתוק קצר בסיכוי של הניתוק */
+  const P0=b.prof, sp=!FAULT.bots&&typeof SCT!=="undefined"&&SCT&&SCT.on&&P0&&((P0.rel!=null&&P0.rel<0.99)||P0.brk>0||P0.dis>0);
   if(!(FAULT.bots||sp)||!MATCH.on||MATCH.phase==="סיום"||GEN.running){ if(b.flt&&(!MATCH.on||!(FAULT.bots||sp))) b.flt=null; return; }
-  const F=b.flt||(b.flt=sp?{k:null,t:0,next:Math.random()<(b.sb?v81StuckP(b.prof.rel,b.sb.noShowP):Math.min(0.9,(1-b.prof.rel)*2))?15+Math.random()*120:1e9,batt:false,once:true}:{k:null,t:0,next:12+Math.random()*14,batt:false});
+  const pStuck=()=>P0.brk!=null?P0.brk:P0.rel==null?0:b.sb?v81StuckP(P0.rel,b.sb.noShowP):Math.min(0.9,(1-P0.rel)*2);
+  const F=b.flt||(b.flt=sp?{k:null,t:0,next:Math.random()<pStuck()?15+Math.random()*120:1e9,dnext:P0.dis>0&&Math.random()<P0.dis?15+Math.random()*120:1e9,batt:false,once:true}:{k:null,t:0,next:12+Math.random()*14,batt:false});
   if(F.k){ F.t-=dt; if(F.t<=0) F.k=null; return; }
+  if(F.dnext!=null&&F.dnext<1e9&&(F.dnext-=dt)<=0){ F.dnext=1e9; const r=FAULTS.find(q=>q.k==="radio"); if(r){ F.k=r.k; F.t=r.s;
+    replayEv("fault",b.name+" · תקלה: "+r.n); if(typeof refToast==="function") refToast(b.name+" · "+r.n,"coach"); } return; }
   F.next-=dt; if(F.next>0) return;
   F.next=F.once?1e9:18+Math.random()*22;
   let f=FAULTS[Math.floor(Math.random()*FAULTS.length)];
@@ -22983,6 +22991,11 @@ function sctStr(v,n){ return typeof v==="string"?v.replace(/[\u0000-\u001f<>]/g,
 function sctConf(c,seen){ if(typeof c==="number") return sctNum(c,0,1);
   if(c==="high") return 0.9; if(c==="mid"||c==="medium") return 0.6; if(c==="low") return 0.3;
   const s=sctNum(seen,0,99); return s==null?0.5:Math.min(0.95,0.25+s*0.15); }
+/* v87: measured.tags של 04 — לכל תגית חלק המאצ׳ים שבהם סומנה ({value, confidence, n}). מפתח חסר = לא נמדד */
+const SCT_TAGS=["pin","block","bumpAlly","latePark","fastCycle","slowIntake","dropsBalls","stuck","passive"];
+function sctTags(t){ if(!t||typeof t!=="object"||Array.isArray(t)) return null; const o={}; let n=0;
+  for(const k of SCT_TAGS){ let x=t[k]; if(x&&typeof x==="object"&&!Array.isArray(x)) x=x.value; const v=sctNum(x,0,1); if(v!=null){ o[k]=v; n++; } }
+  return n?o:null; }
 /* פרופיל אחד — רק מה שמזהים, כל מספר בטווח, כל מחרוזת קצרה */
 function sctProf(r){
   if(!r||typeof r!=="object") return null;
@@ -23027,7 +23040,17 @@ function sctProf(r){
     dLeave:typeof d.auto_leave==="boolean"?d.auto_leave:null, dAPark:typeof d.auto_park==="boolean"?d.auto_park:null,
     dATips:sctNum(dv("auto_tips"),0,20), aProgs:sctNum(dv("auto_programs"),0,20),
     mLeave:sctNum(mv("auto_leave"),0,1), mAPark:sctNum(mv("auto_park"),0,1), mATips:sctNum(mv("auto_tips"),0,20),
-    tele:sctNum(mv("tele_points"),0,500), endP:sctNum(mv("end_points"),0,200), total:sctNum(mv("total_points"),0,800)};
+    tele:sctNum(mv("tele_points"),0,500), endP:sctNum(mv("end_points"),0,200), total:sctNum(mv("total_points"),0,800),
+    /* v87 (הודעות של 04 מ-14.11 ו-15.11): אילו כדורים הרובוט יורה — pollen / both / nectar; null = לא ידוע (לפי nectar_hive, אם נמדד) */
+    balls:oneOf(dv("shoot_balls"),["pollen","both","nectar"]), nHive:sctNum(mv("nectar_hive"),0,1),
+    /* v87: 20 השדות החדשים (גרסה 13 של 04, תוספת לגרסה 1). כולם יכולים להיות null */
+    vcyc:sctNum(mv("volley_cycle_s"),0.5,120), minF:sctNum(mv("minor_fouls"),0,40), majF:sctNum(mv("major_fouls"),0,20),
+    brk:sctNum(mv("breakdown_share"),0,1), dis:sctNum(mv("disconnect_share"),0,1),
+    defd:sctNum(mv("defended_share"),0,1), pDef:sctNum(mv("points_when_defended"),0,800), pFree:sctNum(mv("points_when_free"),0,800),
+    psd:sctNum(mv("points_sd"),0,800), p25:sctNum(mv("points_p25"),0,800),
+    flowerB:sctNum(mv("flower_balls"),0,60), botNec:sctNum(mv("bottom_nectar"),0,20), gardenB:sctNum(mv("garden_balls"),0,60), cellB:sctNum(mv("cell_balls"),0,60),
+    tags:sctTags(m.tags), dTips:sctNum(dv("tips_per_match"),0,40),
+    otherSide:typeof d.shoots_other_side_after_tip==="boolean"?d.shoots_other_side_after_tip:null, autoAdapt:typeof d.auto_adaptable==="boolean"?d.auto_adaptable:null};
   /* end_park של הפיט הוא ״כן/לא״ — ביטחון של מוצהר (0.5) */
   if(park==null&&p.park!=null) fc.end_park=0.5;
   if(p.zone&&!fc.main_shoot_zone&&m.main_shoot_zone==null) fc.main_shoot_zone=0.5;
@@ -23068,6 +23091,8 @@ function sctBuild(p,i){
     intake:"compliant", sides:p.side, shoot:p.shooter==="none"?"none":p.shooter==="hood"?"hood":"diff", n2:p.shooter==="double"?2:1,
     turret:p.shooter==="turret"?360:0, lift:p.lift, liftN:2, cap:p.cap||4, w:16, l:16};
   if(o.turret) o.shoot="hood";
+  /* v87 (04): ״רק פולן״ — גרון של פולן בלבד (לא בולע נקטר, ולכן גם לא יורה נקטר) */
+  if(p.balls==="pollen") o.pollen=true;
   /* v76: מה שהוצהר בפיט — סוג איסוף, העברה, חיישן צבע, קוטר גלגל ומנוע (לקרוב ביותר שיש במוסך) */
   if(p.intake) o.intake=p.intake; if(p.xfer){ o.xfer=p.xfer; o.cap=Math.min(o.cap,BLD_XFER[p.xfer].cap); } if(p.color) o.color=true;
   const near=(v,T,f)=>{ let best="lab",bd=1e9; for(const k in T){ const x=T[k][f]; if(x&&Math.abs(x-v)<bd){ bd=Math.abs(x-v); best=k; } } return best; };
@@ -23107,10 +23132,12 @@ function sctBehave(p){
     auto:{leave:share(p.mLeave,p.dLeave), park:share(p.mAPark,p.dAPark), balls:p.autoBalls, tips:p.mATips!=null?p.mATips:p.dATips,
       start:p.start||(p.autoStarts&&p.autoStarts.length===1?p.autoStarts[0]:null), progs:p.aProgs},
     endPark:p.park, rel:p.rel, noShowP:seen+ns>0?ns/(seen+ns):0,
-    targets:{acc:p.acc, spm:p.spm, tips:p.tips, cyc:p.cyc, autoPts:p.ap, telePts:p.tele, endPts:p.endP, total:p.total, fouls:p.fouls, def:p.def, park:p.park},
+    balls:p.balls||null, nHive:p.nHive==null?null:p.nHive,   /* v87: אילו כדורים יורה */
+    targets:{acc:p.acc, spm:p.spm, tips:p.tips, cyc:p.cyc, autoPts:p.ap, telePts:p.tele, endPts:p.endP, total:p.total, fouls:p.fouls, def:p.def, park:p.park,
+      majF:p.majF, minF:p.minF, vcyc:p.vcyc, brk:p.brk, dis:p.dis, flowerB:p.flowerB, botNec:p.botNec, gardenB:p.gardenB, cellB:p.cellB, psd:p.psd, p25:p.p25},
     k:{def:K("defense_share"), drv:K("drive_rating"), aggr:K("fouls_points_per_match"), moveShoot:KD, autoAim:KD, intake:KD, lateNectar:KD,
        leave:p.mLeave!=null?K("auto_leave"):KD, apark:p.mAPark!=null?K("auto_park"):KD, balls:KD, tips:p.mATips!=null?K("auto_tips"):KD, start:p.start?K("auto_start"):KD,
-       endPark:F.end_park!=null?F.end_park:K("end_park"), rel:K("reliability")}};
+       endPark:F.end_park!=null?F.end_park:K("end_park"), rel:K("reliability"), nHive:K("nectar_hive"), majF:K("major_fouls")}};
   return o;
 }
 function sctAuto(p){ if(p.ap==null) return null; return p.ap<=0?"none":p.ap<=4?"leave":p.ap<=16?"preload":"cycle"; }
@@ -23185,9 +23212,14 @@ function sctUse(pk){
 const SCTL={cfg:null, st:"off", src:"", at:0, hb:0, err:"", tok:"", tokExp:0, ws:null, live:false, pollT:0, hbT:0, retryT:0, deb:0,
   seq:0, applied:0, busy:false, lastSig:"", qr:new Map(), ref:0, cam:null, open:false};
 const SCTL_CFG="a9662-sim-cfg", SCTL_CACHE="a9662-sim-cache:", SCTL_STALE=5*60e3, SCTL_TO=8000;
+/* v87 (04, 21.11.2026): הכתובת והמפתח הציבורי (anon) של הענן של הסקאוטינג — ציבוריים לפי החלטה 03, ההגנה בהרשאות שבענן.
+   רק לצימוד עם 6 ספרות (sim_pair). אין כאן סיסמה ואין מפתח סודי */
+const SCTL_CLOUD={url:"https://hfrikgkjkkpnvmxsapbl.supabase.co",
+  key:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhmcmlrZ2tqa2twbnZteHNhcGJsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ2NjM3NDgsImV4cCI6MjExMDIzOTc0OH0.gEADhHBU7yrgdhUnStXdYItEaV6TZpWUr08B9W8DW_Y"};
+const SCTL_TOKRE=/^[A-Za-z0-9]{24,64}$/, SCTL_BADTOK="הסקאוטינג החליף קוד. להקליד 6 ספרות חדשות";
 function v81StuckP(rel,ns){ ns=Math.min(0.95,Math.max(0,+ns||0)); return Math.min(1,Math.max(0,1-rel-ns)/(1-ns)); }
 function sctlUrlOk(u){ return typeof u==="string"&&(/^https:\/\/[A-Za-z0-9.-]+(:\d+)?\/?$/.test(u)||/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/?$/.test(u)); }
-function sctlCfgLoad(){ try{ const o=JSON.parse(localStorage.getItem(SCTL_CFG)||"null"); if(o&&typeof o==="object"&&sctlUrlOk(o.url)&&typeof o.key==="string"&&o.key) return o; }catch(e){} return null; }
+function sctlCfgLoad(){ try{ const o=JSON.parse(localStorage.getItem(SCTL_CFG)||"null"); if(o&&typeof o==="object"&&sctlUrlOk(o.url)&&typeof o.key==="string"&&o.key&&(o.token==null||SCTL_TOKRE.test(o.token))) return o; }catch(e){} return null; }
 function sctlCfgSave(o){ try{ if(o) localStorage.setItem(SCTL_CFG,JSON.stringify(o)); else localStorage.removeItem(SCTL_CFG); }catch(e){} }
 const sctlCode=()=>SCTL.cfg?String(SCTL.cfg.event||""):null;
 const sctlCloud=()=>SCTL.src==="live"||SCTL.src==="poll"||SCTL.src==="cache";
@@ -23222,14 +23254,27 @@ async function sctlLogin(){
 async function sctlPull(src){
   if(!SCTL.cfg||SCTL.busy||(typeof NET!=="undefined"&&NET.mode==="guest")) return; SCTL.busy=true; const my=++SCTL.seq, C=SCTL.cfg;
   try{
+    let meta, rows;
+    if(C.token){
+      /* v87 (04): קוד חיבור גרסה 2 או 6 ספרות — בלי סיסמה: קריאה אחת ל-sim_read עם האסימון (המפתח הציבורי בשתי הכותרות) */
+      if(SCTL.badTok) return;
+      const r=await sctlFetch(sctlBase()+"/rest/v1/rpc/sim_read",{method:"POST",headers:{apikey:C.key,Authorization:"Bearer "+C.key,"Content-Type":"application/json"},body:JSON.stringify({tok:C.token,ev:C.event||""})});
+      let j=null; try{ j=await r.json(); }catch(e){}
+      if(SCTL.cfg!==C) return;
+      if(j&&typeof j==="object"&&/bad_token/.test(String(j.message||j.error||j.code||""))){ sctlBadToken(); return; }   /* המנהל יצר קוד חדש */
+      if(!r.ok) throw new Error("השרת לא ענה ("+r.status+")");
+      if(my<SCTL.applied) return;
+      meta=j&&j.meta&&typeof j.meta==="object"?[j.meta]:[]; rows=j&&Array.isArray(j.profiles)?j.profiles:[];
+    } else {
     if(!SCTL.tok||Date.now()>SCTL.tokExp) await sctlLogin();
     const h={apikey:C.key, Authorization:"Bearer "+SCTL.tok}, ev=encodeURIComponent(C.event||"");
     const [a,b]=await Promise.all([sctlFetch(sctlBase()+"/rest/v1/sim_meta?select=data,updated_at&event_code=eq."+ev+"&limit=1",{headers:h}),
                                    sctlFetch(sctlBase()+"/rest/v1/sim_profiles?select=team,data,updated_at&event_code=eq."+ev,{headers:h})]);
     if([a.status,b.status].some(x=>x===401||x===403)){ SCTL.tok=""; throw new Error("אין הרשאת קריאה — לבדוק את חשבון הקריאה"); }
     if(!a.ok||!b.ok) throw new Error("השרת לא ענה ("+(a.ok?b.status:a.status)+")");
-    const meta=await a.json(), rows=await b.json();
+    meta=await a.json(); rows=await b.json();
     if(SCTL.cfg!==C||my<SCTL.applied) return;      /* תשובה ישנה שהגיעה אחרי חדשה, או שהחיבור הוחלף בינתיים */
+    }
     SCTL.applied=my; SCTL.err=""; SCTL.st=src;
     if(!Array.isArray(meta)||!meta.length){ SCTL.err="עוד אין נתונים מהסקאוטינג לתחרות הזו"; sctUI(); return; }
     SCTL.hb=Date.parse(meta[0].updated_at)||SCTL.hb;
@@ -23246,7 +23291,7 @@ async function sctlPull(src){
   }finally{ SCTL.busy=false; }
 }
 function sctlWs(){
-  if(!SCTL.cfg||SCTL.ws||typeof WebSocket==="undefined") return;
+  if(!SCTL.cfg||SCTL.ws||SCTL.cfg.token||typeof WebSocket==="undefined") return;   /* v87: לאסימון אין ערוץ חי */
   const C=SCTL.cfg; let ws; try{ ws=new WebSocket(sctlBase().replace(/^http/,"ws")+"/realtime/v1/websocket?apikey="+encodeURIComponent(C.key)+"&vsn=1.0.0"); }catch(e){ return; }
   SCTL.ws=ws; const topic="realtime:sim-"+Math.random().toString(36).slice(2,8);
   ws.onopen=()=>{ try{ ws.send(JSON.stringify({topic,event:"phx_join",ref:String(++SCTL.ref),join_ref:"1",payload:{config:{broadcast:{self:false},presence:{key:""},
@@ -23265,18 +23310,32 @@ function sctlFromCache(){
   if(SCT.pack) return; const code=sctlCode(); if(code==null) return;
   try{ const c=JSON.parse(localStorage.getItem(SCTL_CACHE+code)||"null"); if(c&&c.data){ SCTL.hb=+c.hb||0; sctlEmit("cache",c.data,+c.at||0); } }catch(e){}
 }
+/* v87 (04): האסימון בוטל (המנהל לחץ ״קוד חיבור חדש״) — מפסיקים לקרוא, אומרים את זה, ופותחים את שדה 6 הספרות.
+   הנתונים שכבר טעונים (והתמונה השמורה) נשארים; ״bad״ נשמר, כדי שגם אחרי פתיחה מחדש לא ננסה שוב את האסימון הישן */
+function sctlBadToken(){
+  const C=SCTL.cfg; if(!C) return; const first=!SCTL.badTok;
+  SCTL.badTok=true; SCTL.st="offline"; SCTL.err=SCTL_BADTOK; SCTL.pinMsg=SCTL_BADTOK; SCTL.open=true;
+  if(typeof SCM!=="undefined"&&SCM) SCM.srcOpen=true;
+  if(!C.bad){ C.bad=1; sctlCfgSave(C); }
+  sctlFromCache(); sctUI();
+  if(first) try{ refToast("☁ "+SCTL_BADTOK,"block"); }catch(e){}
+}
 function sctlStart(){
   sctlStop(); SCTL.cfg=sctlCfgLoad(); if(!SCTL.cfg){ SCTL.st="off"; return false; }
   if(typeof NET!=="undefined"&&NET.mode==="guest"){ SCTL.cfg=null; SCTL.st="off"; return false; }
-  SCTL.st="connecting"; SCTL.err=""; SCTL.applied=0; sctlFromCache();
-  sctlPull("poll").then(()=>sctlWs());
+  SCTL.st="connecting"; SCTL.err=""; SCTL.applied=0; SCTL.badTok=false; sctlFromCache();
+  /* v87: אסימון (גרסה 2 / 6 ספרות) — אין ערוץ חי, קוראים כל דקה (docs/live-sync.md של 04) */
+  const tk=!!SCTL.cfg.token;
+  if(tk&&SCTL.cfg.bad){ SCTL.badTok=true; SCTL.st="offline"; SCTL.err=SCTL_BADTOK; SCTL.pinMsg=SCTL_BADTOK; }
+  else sctlPull("poll").then(()=>{ if(!tk) sctlWs(); });
   let n=0; SCTL.pollT=setInterval(()=>{ n++; if(SCT.pend&&!MATCH.on){ SCT.pend=false; sctApply(); sctUI(); }
+    if(tk){ if(n%6===0) sctlPull("poll"); else sctlStatusUI(); return; }
     if(!SCTL.live||n%6===0) sctlPull(SCTL.live?"live":"poll"); else sctlStatusUI(); },10000);
   return true;
 }
 function sctlStop(){
   clearInterval(SCTL.pollT); clearInterval(SCTL.hbT); clearTimeout(SCTL.retryT); clearTimeout(SCTL.deb); SCTL.pollT=0;
-  const ws=SCTL.ws; SCTL.ws=null; SCTL.live=false; SCTL.cfg=null; SCTL.tok=""; SCTL.tokExp=0; SCTL.st="off";
+  const ws=SCTL.ws; SCTL.ws=null; SCTL.live=false; SCTL.cfg=null; SCTL.tok=""; SCTL.tokExp=0; SCTL.st="off"; SCTL.badTok=false;
   if(ws){ ws.onclose=null; try{ ws.close(); }catch(e){} }
 }
 function sctlForget(){ const code=sctlCode()||""; sctlStop(); sctlCfgSave(null);
@@ -23291,19 +23350,21 @@ function sctlQRNorm(str){ let t=String(str||"").replace(/[\s\u200e\u200f]+/g,"")
   return t; }
 const sctlSwap=x=>x.replace(/[A-Za-z]/g,c=>c===c.toLowerCase()?c.toUpperCase():c.toLowerCase());
 /* v81: קוד חיבור אחד מ-04 — A9662C:1:<JSON של {url,key,email,pw,event}, מכווץ ב-deflate-raw ובבסיס 64 לכתובות>.
+   v87 (04, 15.11.2026): גם A9662C:2: — {url,key,token,event}, בלי סיסמה (אסימון של 24–64 אותיות וספרות).
    אותן בדיקות כמו בקורא של 04: רווחים ו-Enter בקצוות, עד 4000 תווים, כתובת https (או localhost) בלי שם משתמש — אחרת הסיסמה
    יכולה להישלח לשרת אחר. מחזיר את הפרטים, או null לקוד פגום */
 async function sctlConn(str){
   const t=sctlQRNorm(str); if(t.length>4000) return null;
-  const m=/^A9662C:1:([A-Za-z0-9_-]+)$/i.exec(t); if(!m) return null;
+  const m=/^A9662C:([12]):([A-Za-z0-9_-]+)$/i.exec(t); if(!m) return null; const v2=m[1]==="2";
   const dec=async b=>{ const bin=atob(b.replace(/-/g,"+").replace(/_/g,"/")), u=new Uint8Array(bin.length); for(let k=0;k<bin.length;k++) u[k]=bin.charCodeAt(k);
     const ds=new DecompressionStream("deflate-raw"), w=ds.writable.getWriter(); w.write(u).catch(()=>{}); w.close().catch(()=>{});
     const buf=await new Response(ds.readable).arrayBuffer(); if(buf.byteLength>8000) throw new Error("big");
     return JSON.parse(new TextDecoder().decode(buf)); };
-  let o=null; try{ o=await dec(m[1]); }catch(e){ try{ o=await dec(sctlSwap(m[1])); }catch(e2){ return null; } }
+  let o=null; try{ o=await dec(m[2]); }catch(e){ try{ o=await dec(sctlSwap(m[2])); }catch(e2){ return null; } }
   if(!o||typeof o!=="object"||Array.isArray(o)) return null;
   const url=typeof o.url==="string"?o.url.trim().replace(/\/+$/,""):"";
   if(!sctlUrlOk(url)||typeof o.key!=="string"||!o.key||o.key.length>2000) return null;
+  if(v2) return typeof o.token==="string"&&SCTL_TOKRE.test(o.token)?{url, key:o.key, token:o.token, event:typeof o.event==="string"?o.event.slice(0,40):""}:null;
   if(typeof o.email!=="string"||!/^[^\s@]{1,100}@[^\s@]{1,200}$/.test(o.email)||typeof o.pw!=="string"||!o.pw||o.pw.length>200) return null;
   return {url, key:o.key, email:o.email, pw:o.pw, event:typeof o.event==="string"?o.event.slice(0,40):""};
 }
@@ -23312,7 +23373,31 @@ async function sctlConnUse(str){
   if(!scmAllowed()){ SCT.err="קוד חיבור — רק למנהל סקאוטינג"; return false; }
   const o=await sctlConn(str); if(!o){ SCT.err="קוד החיבור לא תקין — יוצרים חדש באפליקציית הסקאוטינג (הגדרות ← קוד חיבור לסימולטור)"; return false; }
   SCT.err=""; if(sctlCode()!=null&&sctlCode()!==o.event&&sctlCloud()){ SCTL.src=""; SCTL.lastSig=""; }
-  sctlCfgSave(o); SCTL.open=false; if(!sctlStart()){ SCT.err="ברשת רק המארח מתחבר לסקאוטינג"; return false; }
+  sctlCfgSave(o); SCTL.open=false; SCTL.pinMsg=""; if(!sctlStart()){ SCT.err="ברשת רק המארח מתחבר לסקאוטינג"; return false; }
+  return true;
+}
+/* v87 (04, 21.11.2026): קוד של 6 ספרות. המנהל לוחץ באתר ״קוד חיבור חדש״; מקלידים כאן פעם אחת, ומקבלים אסימון קבוע.
+   sim_pair מחזיר {token, event} או {error:"bad_pin"|"expired"} (תשובה 200 — לא שגיאת רשת). רווחים, מקפים וספרות ערביות — מתקבלים */
+function sctlPinNorm(s){ return String(s==null?"":s).replace(/[\u0660-\u0669\u06F0-\u06F9\uFF10-\uFF19]/g,d=>{ const c=d.charCodeAt(0); return String(c-(c>=0xFF10?0xFF10:c>=0x6F0?0x6F0:0x660)); })
+  .replace(/[\s\-\u2010-\u2015\u05BE._]/g,""); }
+async function sctlPair(pin){
+  SCTL.pinMsg="";
+  if(!scmAllowed()){ SCTL.pinMsg="קוד חיבור — רק למנהל סקאוטינג"; return false; }
+  if(typeof NET!=="undefined"&&NET.mode==="guest"){ SCTL.pinMsg="ברשת רק המארח מתחבר לסקאוטינג"; return false; }
+  const p=sctlPinNorm(pin); if(!/^[0-9]{6}$/.test(p)){ SCTL.pinMsg="צריך בדיוק 6 ספרות (אפשר עם רווח או מקף באמצע)"; return false; }
+  if(SCTL.pairing) return false; SCTL.pairing=true; sctUI();
+  let j=null, st=0;
+  try{ const r=await sctlFetch(SCTL_CLOUD.url+"/rest/v1/rpc/sim_pair",{method:"POST",headers:{apikey:SCTL_CLOUD.key,Authorization:"Bearer "+SCTL_CLOUD.key,"Content-Type":"application/json"},body:JSON.stringify({pin:p})});
+    st=r.status; try{ j=await r.json(); }catch(e){} }
+  catch(e){ st=-1; } finally{ SCTL.pairing=false; }
+  if(st===-1){ SCTL.pinMsg="אין חיבור לענן של הסקאוטינג — לבדוק את האינטרנט ולנסות שוב"; return false; }
+  if(st===404){ SCTL.pinMsg="הענן של הסקאוטינג עוד לא מכיר קוד של 6 ספרות — צריך לעדכן אותו"; return false; }
+  if(j&&j.error==="bad_pin"){ SCTL.pinMsg="הספרות לא נכונות — לבדוק ולהקליד שוב"; return false; }
+  if(j&&j.error==="expired"){ SCTL.pinMsg="הקוד פג או כבר נוצל — לבקש מהמנהל קוד חדש"; return false; }
+  if(st<200||st>=300||!j||typeof j.token!=="string"||!SCTL_TOKRE.test(j.token)){ SCTL.pinMsg="השרת לא ענה ("+st+")"; return false; }
+  const o={url:SCTL_CLOUD.url, key:SCTL_CLOUD.key, token:j.token, event:typeof j.event==="string"?j.event.slice(0,40):""};
+  SCT.err=""; if(sctlCode()!=null&&sctlCode()!==o.event&&sctlCloud()){ SCTL.src=""; SCTL.lastSig=""; }
+  sctlCfgSave(o); SCTL.open=false; if(!sctlStart()){ SCTL.pinMsg="ברשת רק המארח מתחבר לסקאוטינג"; return false; }
   return true;
 }
 async function sctlQR(str){
@@ -23361,13 +23446,14 @@ async function sctlCam(on){
 }
 function sctlAgo(t){ if(!t) return ""; const s=Math.max(0,(Date.now()-t)/1000); return s<50?"לפני רגע":s<3600?"לפני "+Math.round(s/60)+" דק׳":"לפני "+Math.round(s/3600)+" שע׳"; }
 function sctlStatusHTML(){
-  const L={live:"🟢 חי",poll:"🟡 מתעדכן כל 10 שנ׳",cache:"💾 תמונה שמורה",file:"📂 קובץ",qr:"▦ קוד QR"}, e=x=>appEsc(String(x)), t=[];
+  const tk=!!(SCTL.cfg&&SCTL.cfg.token);   /* v87: אסימון — כל דקה */
+  const L={live:"🟢 חי",poll:tk?"🟡 מתעדכן כל דקה":"🟡 מתעדכן כל 10 שנ׳",cache:"💾 תמונה שמורה",file:"📂 קובץ",qr:"▦ קוד QR"}, e=x=>appEsc(String(x)), t=[];
   if(SCTL.src&&SCT.pack){ t.push('<b>'+L[SCTL.src]+'</b>'); if(SCTL.at) t.push("<span>עודכן "+sctlAgo(SCTL.at)+"</span>");
     if(SCT.pack.at&&/^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(SCT.pack.at)){ const d=new Date(SCT.pack.at); if(isFinite(d)){ const hm=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"),
       today=d.toDateString()===new Date().toDateString();   /* v77: לא מהיום — גם התאריך */
       t.push("<span>נוצר "+(today?"":String(d.getDate()).padStart(2,"0")+"."+String(d.getMonth()+1).padStart(2,"0")+" ")+hm+"</span>"); } } }
   if(SCTL.cfg&&SCTL.st==="connecting") t.push("<span>☁ מתחבר…</span>"); else if(SCTL.cfg&&SCTL.st==="offline") t.push("<span>⚠ אין חיבור לענן</span>");
-  if(SCTL.cfg&&SCTL.st==="poll"&&SCTL.src!=="poll"&&!SCTL.live) t.push("<span>☁ בודק כל 10 שנ׳</span>");
+  if(SCTL.cfg&&SCTL.st==="poll"&&SCTL.src!=="poll"&&!SCTL.live) t.push(tk?"<span>☁ בודק כל דקה</span>":"<span>☁ בודק כל 10 שנ׳</span>");
   if(SCT.pend) t.push("<span>⏳ עדכון ייכנס בסוף המאץ׳</span>");
   let h=t.length?'<div class="sctLive" id="sctLiveS">'+t.join(" · ")+'</div>':'<div id="sctLiveS"></div>';
   if(sctlStale()) h+='<p class="sctErr">⚠ אפליקציית הסקאוטינג לא שלחה עדכון כבר '+Math.round((Date.now()-Math.max(SCTL.hb,SCTL.at))/60000)+' דק׳ — הנתונים קפואים</p>';
@@ -23382,6 +23468,8 @@ function sctFmt(p){
   if(p.vb&&p.vs!=null) t.push(p.vb+" כדורים ב־"+(+p.vs).toFixed(1)+" שנ׳");
   if(p.ap!=null) t.push("אוטונומי "+Math.round(p.ap)); const r=sctRole(p); if(r) t.push(r==="defend"?"בולם":"מנקד");
   if(p.park!=null) t.push("חונה "+Math.round(p.park*100)+"%"); if(p.rel!=null) t.push("אמינות "+Math.round(p.rel*100)+"%");
+  if(p.balls) t.push({pollen:"רק פולן",both:"פולן ונקטר",nectar:"רק נקטר"}[p.balls]);   /* v87 */
+  if(p.vcyc!=null) t.push("מטח כל "+(+p.vcyc).toFixed(1)+" שנ׳");
   if(p.side===2) t.push("איסוף משני הצדדים"); else if(p.inAt) t.push({front:"איסוף מלפנים",back:"איסוף מאחור",side:"איסוף מהצד"}[p.inAt]);   /* v81 */
   return t.join(" · ")||"אין מספרים — רק הבנייה";
 }
@@ -23400,16 +23488,22 @@ function sctUI(){
   const cf=SCTL.cfg||sctlCfgLoad()||{};
   const hLive='<div id="sctLiveW">'+sctlStatusHTML()+'</div>';
   let h=
-    '<details class="sctCloud" id="sctCloudD"'+(SCTL.open?" open":"")+'><summary><span>☁ חיבור חי לסקאוטינג</span>'+(SCTL.cfg?" <span>· מחובר</span>":"")+'</summary>'+
-    '<div class="bldF sctQrRow"><span>קוד חיבור</span><input id="sctlConnIn" type="password" autocomplete="off" spellcheck="false" placeholder="A9662C:1:…" aria-label="קוד חיבור מאפליקציית הסקאוטינג"><button data-sctl="conn" class="primary">התחבר</button></div>'+
-    '<p class="note">קוד אחד מאפליקציית הסקאוטינג (הגדרות ← קוד חיבור לסימולטור) ממלא את כל הפרטים. אפשר גם לסרוק אותו במצלמה למטה. יש בו סיסמה — לא שולחים אותו בקבוצה.</p>'+
-    '<details class="sctManual" id="sctManD"'+(SCTL.man||(cf.url&&!SCTL.cfg)?" open":"")+'><summary>או להקליד את הפרטים ביד</summary>'+
+    '<details class="sctCloud" id="sctCloudD"'+(SCTL.open?" open":"")+'><summary><span>☁ חיבור חי לסקאוטינג</span>'+(SCTL.cfg&&!SCTL.badTok?" <span>· מחובר</span>":"")+'</summary>'+
+    /* v87 (בקשה של 04): שדה אחד גדול — 6 ספרות. כל השאר (קוד ארוך, פרטים ביד) מקופל מתחתיו */
+    '<div class="sctPin"><label for="sctlPinIn">קוד של 6 ספרות</label><div class="sctPinRow"><input id="sctlPinIn" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="16" placeholder="123 456" aria-label="קוד של 6 ספרות מאתר הסקאוטינג">'+
+      '<button data-sctl="pin" class="primary"'+(SCTL.pairing?" disabled":"")+'>'+(SCTL.pairing?"מתחבר…":"התחבר")+'</button></div></div>'+
+    (SCTL.pinMsg?'<p class="sctErr" id="sctlPinMsg">⚠ <span>'+e(SCTL.pinMsg)+'</span></p>':'')+
+    '<p class="note">המנהל לוחץ באתר הסקאוטינג על ״קוד חיבור חדש״, ועל המסך מופיעות 6 ספרות. מקלידים אותן כאן פעם אחת — הן תקפות 10 דקות.</p>'+
+    '<details class="sctMore" id="sctMoreD"'+(SCTL.more||SCTL.man||(cf.url&&!SCTL.cfg&&!cf.token)?" open":"")+'><summary>עוד דרכים להתחבר — קוד ארוך או פרטים ביד</summary>'+
+    '<div class="bldF sctQrRow"><span>קוד חיבור</span><input id="sctlConnIn" type="password" autocomplete="off" spellcheck="false" placeholder="A9662C:2:…" aria-label="קוד חיבור מאפליקציית הסקאוטינג"><button data-sctl="conn">התחבר</button></div>'+
+    '<p class="note">קוד ארוך מאפליקציית הסקאוטינג (הגדרות ← קוד חיבור לסימולטור) ממלא את כל הפרטים. אפשר גם לסרוק אותו במצלמה למטה. בקוד הישן יש סיסמה — לא שולחים אותו בקבוצה.</p>'+
+    '<details class="sctManual" id="sctManD"'+(SCTL.man||(cf.url&&!SCTL.cfg&&!cf.token)?" open":"")+'><summary>או להקליד את הפרטים ביד</summary>'+
     '<div class="bldF"><span>כתובת</span><input id="sctlUrl" type="url" autocomplete="off" spellcheck="false" placeholder="https://….supabase.co" value="'+e(cf.url||"")+'" aria-label="כתובת הענן של הסקאוטינג"></div>'+
     '<div class="bldF"><span>מפתח ציבורי</span><input id="sctlKey" type="password" autocomplete="off" value="'+e(cf.key||"")+'" aria-label="מפתח ציבורי"></div>'+
     '<div class="bldF"><span>חשבון קריאה</span><input id="sctlMail" type="email" autocomplete="off" value="'+e(cf.email||"")+'" aria-label="מייל של חשבון הקריאה"></div>'+
     '<div class="bldF"><span>סיסמה</span><input id="sctlPw" type="password" autocomplete="new-password" value="'+e(cf.pw||"")+'" aria-label="סיסמה של חשבון הקריאה"></div>'+
     '<div class="bldF"><span>קוד תחרות</span><input id="sctlEv" type="text" maxlength="40" autocomplete="off" value="'+e(cf.event||"")+'" placeholder="ריק = בלי קוד" aria-label="קוד התחרות"></div>'+
-    '<div class="row"><button data-sctl="go">'+(SCTL.cfg?"התחבר מחדש":"התחבר עם הפרטים")+'</button></div></details>'+
+    '<div class="row"><button data-sctl="go">'+(SCTL.cfg?"התחבר מחדש":"התחבר עם הפרטים")+'</button></div></details></details>'+
     '<div class="row">'+(SCTL.cfg?'<button data-sctl="stop">נתק</button>':'')+(sctlCfgLoad()?'<button data-sctl="forget">שכח את הפרטים</button>':'')+'</div>'+
     '<p class="note">🔒 הפרטים והתמונה האחרונה נשמרים רק במחשב הזה — לא בגיבוי, לא בסנכרון ולא בדיווח באג. החשבון קורא רק את הפרופילים.</p></details>'+
     '<div class="bldF sctQrRow"><span>▦ קוד QR</span><input id="sctlQrIn" type="text" autocomplete="off" spellcheck="false" placeholder="A9662:1/2:…" aria-label="טקסט של קוד QR מהטלפון של המנהל">'+
@@ -23461,6 +23555,7 @@ function sctClose(){ const m=$("sctBox"); if(m) m.hidden=true; if(SCTL.cam||SCTL
         if(!o.key){ SCT.err="חסר המפתח הציבורי"; sctUI(); return; }
         SCT.err=""; if(sctlCode()!=null&&sctlCode()!==o.event&&sctlCloud()){ SCTL.src=""; SCTL.lastSig=""; }
         sctlCfgSave(o); SCTL.open=false; if(!sctlStart()) SCT.err="ברשת רק המארח מתחבר לסקאוטינג"; sctUI(); }
+      else if(k==="pin") sctlPinGo($("sctlPinIn"));
       else if(k==="conn"){ const t=($("sctlConnIn")||{}).value||""; if(!t.trim()){ SCT.err="מדביקים כאן את קוד החיבור מאפליקציית הסקאוטינג"; sctUI(); return; }
         sctlConnUse(t).then(ok=>{ if(ok) refToast("☁ מתחבר לסקאוטינג עם קוד החיבור","ok"); sctUI(); }); }
       else if(k==="stop"){ sctlStop(); sctUI(); }
@@ -23476,10 +23571,14 @@ function sctClose(){ const m=$("sctBox"); if(m) m.hidden=true; if(SCTL.cam||SCTL
       else { sctClose(); bldOpen(N.id); } return; }
     const a=e.target.closest("[data-sct]"); if(!a) return; const k=a.dataset.sct;
     if(k==="close") sctClose(); else if(k==="clear") sctClear(); else if(k==="apply"){ if(sctApply()) refToast("📊 הבוטים נבנו לפי הסקאוטינג","ok"); sctUI(); } else if(k==="play") sctPlay(); else if(k==="allm"){ SCT.allM=!SCT.allM; sctUI(); } });
+  /* v87: 6 ספרות — שולחים, ומנקים את השדה רק כשהצליח */
+  const sctlPinGo=async el=>{ if(!el) return; const t=String(el.value||""); if(!t.trim()){ SCTL.pinMsg="מקלידים כאן את 6 הספרות מאתר הסקאוטינג"; sctUI(); return; }
+    const ok=await sctlPair(t); if(ok){ el.value=""; refToast("☁ מתחבר לסקאוטינג עם 6 הספרות","ok"); } try{ el.blur(); }catch(x){} sctUI(); };
   const qrGo=async el=>{ const t=String(el.value||"").trim(); if(!t) return; el.value=""; SCT.err=""; const r=await sctlQR(t); SCTL.qrLeft=r>0?r:0;
     if(r===-9) refToast("☁ מתחבר לסקאוטינג עם קוד החיבור","ok"); else if(r<0&&!SCT.err){ SCT.err="הקוד לא תקין (צריך להתחיל ב-A9662:)"; } else if(r===0) refToast("▦ נקלטה חבילה מקוד QR","ok"); sctUI(); };
-  m.addEventListener("keydown",e=>{ if(e.key==="Enter"&&e.target.id==="sctlQrIn"){ e.preventDefault(); qrGo(e.target); } });
-  m.addEventListener("toggle",e=>{ if(e.target.id==="sctCloudD") SCTL.open=e.target.open; else if(e.target.id==="sctManD") SCTL.man=e.target.open; },true);   /* v81: גם ״להקליד ביד״ נשאר פתוח ברענון */
+  m.addEventListener("keydown",e=>{ if(e.key==="Enter"&&e.target.id==="sctlQrIn"){ e.preventDefault(); qrGo(e.target); }
+    else if(e.key==="Enter"&&e.target.id==="sctlPinIn"){ e.preventDefault(); sctlPinGo(e.target); } });
+  m.addEventListener("toggle",e=>{ if(e.target.id==="sctCloudD") SCTL.open=e.target.open; else if(e.target.id==="sctManD") SCTL.man=e.target.open; else if(e.target.id==="sctMoreD") SCTL.more=e.target.open; },true);   /* v81: גם ״להקליד ביד״ נשאר פתוח ברענון */
   m.addEventListener("focusout",()=>{ setTimeout(()=>{ if(SCT.dirty) sctUI(); },0); });
   m.addEventListener("change",e=>{
     if(e.target.id==="sctlQrIn"){ qrGo(e.target); return; }
@@ -23495,12 +23594,13 @@ function sctClose(){ const m=$("sctBox"); if(m) m.hidden=true; if(SCTL.cam||SCTL
   document.addEventListener("click",e=>{ const h=e.target&&e.target.closest&&e.target.closest('[data-hm="scout"]'); if(h){ e.preventDefault(); setTimeout(()=>sctOpen(),0); } });
   if(I18N.lang==="en") I18N.rules.push([/^עודכן לפני (\d+) דק׳$/,"updated $1 min ago"],[/^עודכן לפני (\d+) שע׳$/,"updated $1 h ago"],[/^נוצר (\d\d:\d\d)$/,"created $1"],
     [/^⚠ אפליקציית הסקאוטינג לא שלחה עדכון כבר (\d+) דק׳ — הנתונים קפואים$/,"⚠ The scouting app hasn't sent an update for $1 min — the data is frozen"],[/^▦ חסרים עוד (\d+) קודים$/,"▦ $1 more codes needed"],
+    [/^🍯 נקטר ב־(\d+)% מהמאצ׳ים$/,"🍯 Nectar in $1% of matches"],[/^מטח כל ([\d.]+) שנ׳$/,"volley every $1 s"],
     [/^ההתחברות נכשלה \((\d+)\)$/,"Sign-in failed ($1)"],[/^השרת לא ענה \((\d+)\)$/,"The server didn't answer ($1)"],
     [/^⚠ החבילה היא של תחרות אחרת( \(.+\))?$/,"⚠ This package is from another event$1"],[/^⚠ גרסת קובץ לא מוכרת \((.+)\) — צריך לעדכן את הסימולטור$/,"⚠ Unknown file version ($1) — the simulator needs an update"]);
   /* v76: מי שכבר הגדיר חיבור חי — מתחבר לבד בפתיחה */
   /* v78: רק למנהל סקאוטינג. עוד לא ידוע (האפליקציה עונה אחרי רגע) — מחכים, ו-scmRefresh מתחבר כשמתברר שכן */
   try{ if(sctlCfgLoad()) setTimeout(()=>{ if(scmAllowed()) sctlStart(); else SCM.autoWait=true; },1500); }catch(e){}
-  if(window.__sim) Object.assign(window.__sim,{sctBehave,sctStartABC,SCTL,sctlStart,sctlStop,sctlQR,sctlCam,sctlDecoder,sctlEmit,sctPack,sctlForget,sctlCfgSave,sctlPull,sctlConn,sctlConnUse,v81StuckP,sctUI,sctlStale,sctlStatusHTML,sctUse,SCT,sctParse,sctProf,sctApply,sctClear,sctPlay,sctLoadText,sctOpen,sctClose,sctBotMods,sctBuild,sctAuto,sctRole});
+  if(window.__sim) Object.assign(window.__sim,{sctBehave,sctStartABC,SCTL,sctlStart,sctlStop,sctlQR,sctlCam,sctlDecoder,sctlEmit,sctPack,sctlForget,sctlCfgSave,sctlPull,sctlConn,sctlConnUse,sctlPair,sctlPinNorm,sctlBadToken,sctTags,v81StuckP,sctUI,sctlStale,sctlStatusHTML,sctUse,SCT,sctParse,sctProf,sctApply,sctClear,sctPlay,sctLoadText,sctOpen,sctClose,sctBotMods,sctBuild,sctAuto,sctRole});
 })();
 
 /* ══════ v78: מצב ״סקאוטינג״ — הלוח, הכניסות, וניהול המנהלים ══════
@@ -26120,7 +26220,8 @@ function v77bRoll(b){
   S.dw=v77bDw(sb); S.ph1=R()*6.283; S.ph2=R()*6.283; S.hesNext=simT+2+4*R();
   S.ag=v77bAg(sb);
   /* תקציב עבירות למאץ׳: הצמדה (G421) היא 20 נק׳, ולכן ממוצע הנקודות חלקי 20 הוא כמה פעמים ״לא משחרר בזמן״ */
-  S.fb=0; if(sb.targets&&sb.targets.fouls!=null&&S.ag!=null){ const lam=v77bMix(0,sb.targets.fouls,k.aggr)/20*V77B.cal.foul;
+  /* v87 (04): עבירות חמורות נספרות בנפרד (major_fouls) — אז הן התקציב, ולא ״כל 20 נק׳ הן הצמדה״ */
+  S.fb=0; if(sb.targets&&(sb.targets.fouls!=null||sb.targets.majF!=null)&&S.ag!=null){ const lam=(sb.targets.majF!=null?v77bMix(0,sb.targets.majF,k.majF):v77bMix(0,sb.targets.fouls,k.aggr)/20)*V77B.cal.foul;
     let L=Math.exp(-Math.min(6,lam)), p=1, n=0; do{ n++; p*=R(); }while(p>L&&n<9); S.fb=n-1; }
   S.fb0=S.fb; S.tries=0;
   let sh=v77bShare(sb), kd=k.def||0;
@@ -26140,6 +26241,9 @@ function v77bRoll(b){
   S.noNectar=sb.lateNectar===false&&R()<(k.lateNectar==null?0.5:k.lateNectar);
   v77bAutoRoll(b,S,R);
   v77bStartPos(b,S);
+  /* v87 (04): אילו כדורים — ״רק פולן״ / ״רק נקטר״ כמו שהוצהר בפיט; לא ידוע ונמדד nectar_hive — בכל מאץ׳ הגרלה אם יורה גם נקטר */
+  S.only=sb.balls==="pollen"?"pollen":sb.balls==="nectar"?"nectar":null;
+  if(!sb.balls&&sb.nHive!=null&&R()>=v77bMix(1,sb.nHive,k.nHive==null?0.5:k.nHive)) S.only="pollen";
   v77bLog(b,"roll",{auto:b.autoLvl,start:S.start||"",aPark:S.aPark,fb:S.fb,share:S.share==null?null:+S.share.toFixed(2),dw:+S.dw.toFixed(2)});
 }
 /* אוטונומי: יוצא? (חלק המאצ׳ים) · כמה כדורים (מהפיט) או היפוכים · חונה? · עמדה */
@@ -26248,6 +26352,7 @@ function v77bSrcOk(b,src){ const S=b.sbS; if(!S||V77B.off||!S.src) return true; 
 function v77bTakeOk(b,ball){
   const S=b.sbS; if(!S||V77B.off) return true;
   if(S.noNectar&&ball.kind===b.ally&&bldEndgame()){ v77bHit("noNectar"); return false; }
+  if(S.only&&(S.only==="pollen")!==(ball.kind==="pollen")){ v77bHit("only"); return false; }   /* v87: shoot_balls */
   if(!S.src) return true;
   const x=I(ball.body.position.x), y=I(ball.body.position.y), z=I(ball.body.position.z);
   if(y>0.3&&flowers.some(f=>Math.hypot(x-f.x,z-f.z)<f.r+0.8)) return v77bSrcOk(b,"flower");
@@ -26316,6 +26421,8 @@ function sbSummary(sb){
   if(sb.endPark!=null){ if(sb.endPark>=0.7) out.push("🅿 חונה בסוף"); else if(sb.endPark<=0.3) out.push("🚫 לא חונה בסוף"); }
   if(sb.lift) out.push("🌸 מעלית לפרח");
   if(sb.lateNectar===true) out.push("🍯 נקטר בסוף");
+  if(sb.balls==="pollen") out.push("🌼 רק פולן"); else if(sb.balls==="nectar") out.push("🍯 רק נקטר");
+  else if(!sb.balls&&sb.nHive!=null&&sb.nHive<0.95) out.push("🍯 נקטר ב־"+pc(sb.nHive)+"% מהמאצ׳ים");
   if(sb.noShowP>0) out.push("❔ "+pc(sb.noShowP)+"% היעדרות");
   if(sb.rel!=null&&sb.rel<0.8) out.push("🔧 נתקע לפעמים");
   if(sb.conf!=null&&sb.conf<0.4) out.push("🔍 מעט נתונים");
