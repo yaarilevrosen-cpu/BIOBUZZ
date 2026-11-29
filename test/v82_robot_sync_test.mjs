@@ -82,6 +82,19 @@ ok(!r.ok&&/גדול מדי/.test(r.why)&&!calls.some(c=>c[0]==='up'),'נתוני
 calls.length=0; r=await s.robotPull(); ok(r.ok&&r.same&&!calls.some(c=>c[0]==='down'),'אותה גרסה — לא מורידים שוב');
 srv=Object.assign({},srv,{ver:5,path:T+'/robot-v5.glb',updated_at:'2026-01-02T00:00:00Z'}); store[T+'/robot-v5.glb']=G;
 calls.length=0; r=await s.robotPull(); ok(r.ok&&r.ver===5&&calls.some(c=>c[0]==='down'&&c[1]===T+'/robot-v5.glb')&&s.status().robot.ver===5,'גרסה חדשה בשרת — מורידים ושומרים');
+// v84: כיול של הקבוצה — רק הבעלים, רק מספרים, נשמר עם אותו מודל; חברים מקבלים בלי להוריד את המודל שוב
+{ const own0=s.team.team.owner; s.team.team.owner=V; calls.length=0;
+  r=await s.robotCal({feed_s:0.3}); ok(!r.ok&&!calls.length,'כיול: מי שלא פתח את הקבוצה לא שומר');
+  s.team.team.owner=own0;
+  r=await s.robotCal({feed_s:'x'}); ok(!r.ok&&!calls.length,'כיול: ערך שאינו מספר נדחה');
+  r=await s.robotCal({'Bad-Key':1}); ok(!r.ok&&!calls.length,'כיול: שם שדה לא תקין נדחה');
+  r=await s.robotCal({feed_s:0.3,spinup_s:1.1});
+  const set=calls.find(c=>c[1]==='bb_team_robot_set');
+  ok(r.ok&&set&&set[2].p_ver===5&&set[2].p_path===T+'/robot-v5.glb'&&set[2].p_data.cal.feed_s===0.3&&!calls.some(c=>c[0]==='up'),'כיול: נשמר עם אותה גרסה ואותו מודל, בלי העלאה');
+  ok(s.robotGet().data.cal.spinup_s===1.1,'כיול: נשמר גם במחשב');
+  srv=Object.assign({},srv,{data:Object.assign({},srv.data,{cal:{feed_s:0.5}}),updated_at:'2026-01-03T00:00:00Z'});
+  calls.length=0; r=await s.robotPull(); ok(r.ok&&r.cal&&!calls.some(c=>c[0]==='down')&&s.robotGet().data.cal.feed_s===0.5,'כיול: חבר מקבל את הכיול החדש בלי להוריד את המודל');
+  r=await s.robotCal({}); ok(r.ok&&!('cal' in s.robotGet().data),'כיול: חזרה לערכי הקובץ מוחקת את הכיול'); }
 srv=Object.assign({},srv,{ver:6,path:'other-team/robot-v6.glb',updated_at:'x'});
 r=await s.robotPull(); ok(!r.ok&&s.status().robot.ver===5,'נתיב של קבוצה אחרת לא יורד');
 store[T+'/robot-v7.glb']=Buffer.from('broken');

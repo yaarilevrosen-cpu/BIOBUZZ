@@ -145,6 +145,15 @@ function robotCheck(json, glb) {
   if (!glbOk(glb)) return { ok: false, why: glb.length > ROBOT_MAX ? "המודל גדול מ־12 מ״ב" : "קובץ המודל לא תקין (צריך glb)" };
   return { ok: true, ver, data: o, parts: o.parts.length };
 }
+/* v84: כיול — אובייקט של עד 40 מספרים סופיים, שמות שדה באותיות לטיניות קטנות */
+function calCheck(c) {
+  if (!c || typeof c !== "object" || Array.isArray(c)) return null;
+  const o = {}, ks = Object.keys(c);
+  if (ks.length > 40) return null;
+  for (const k of ks) { const v = c[k]; if (!/^[a-z][a-z0-9_]{0,39}$/.test(k) || typeof v !== "number" || !isFinite(v) || Math.abs(v) > 1e6) return null; o[k] = v; }
+  return o;
+}
+function robotCheckData(d) { return !!(d && typeof d === "object" && d.format === ROBOT_FMT); }
 function robotRead(dir) {
   const m = readJSON(path.join(dir, "robot.json"), null);
   if (!m || typeof m !== "object" || !UUIDRE.test(String(m.team || "")) || !(m.ver >= 1) || !robotPathOk(m.path, m.team) || !m.data || m.data.format !== ROBOT_FMT) return null;
@@ -898,6 +907,8 @@ class Sync {
     if (!d || typeof d !== "object" || d.team !== this.team.id || !d.ver) { if (this.robot) this.robotWipe(); return { ok: true, has: false }; }
     const r = this.robot;
     if (r && r.glbOk && r.team === d.team && r.ver === d.ver && r.path === d.path && r.updated_at === d.updated_at) return { ok: true, has: true, same: true };
+    /* v84: רק הנתונים השתנו (כיול של הקבוצה) — אותו מודל, בלי להוריד אותו שוב */
+    if (r && r.glbOk && r.team === d.team && r.ver === d.ver && r.path === d.path && +r.size === +d.size && robotCheckData(d.data)) { this.robotSave(d, null); return { ok: true, has: true, ver: d.ver, cal: true }; }
     if (!robotPathOk(d.path, d.team) || !(+d.size > 0 && +d.size <= ROBOT_MAX)) return { ok: false, why: "המודל בשרת לא תקין" };
     const glb = await this.robotDownload(d.path);
     if (!glbOk(glb)) return { ok: false, why: "המודל שהורד פגום" };
@@ -995,6 +1006,25 @@ class Sync {
       return { ok: true, ver: chk.ver, parts: chk.parts, robot: this.robotState() };
     } catch (e) { return { ok: false, why: robotWhy(e), missing: noFn(e) || /bucket not found/i.test(String(e.message)) }; }
   }
+  /* v84: כיול של הקבוצה — רק הבעלים; נשמר כ־data.cal באותה רשומה, עם אותו מודל (אותה גרסה ואותו נתיב) */
+  async robotCal(cal) {
+    if (!this.sess) return { ok: false, why: "צריך להתחבר לחשבון קודם" };
+    if (this.tosWait()) return { ok: false, needTos: true, why: TOS_WAIT };
+    const t = this.team && this.team.team, r = this.robot;
+    if (!t || !this.team.id) return { ok: false, why: "צריך להיות בקבוצה" };
+    if (t.owner !== this.uid()) return { ok: false, why: "רק מי שפתח את הקבוצה משנה את הכיול" };
+    if (!r || !r.glbOk || r.team !== this.team.id || !r.data || !r.path) return { ok: false, why: "קודם מעלים את הרובוט" };
+    const c = calCheck(cal);
+    if (!c) return { ok: false, why: "ערכי הכיול לא תקינים" };
+    const data = Object.assign({}, r.data);
+    if (Object.keys(c).length) data.cal = c; else delete data.cal;
+    if (Buffer.byteLength(JSON.stringify(data), "utf8") > ROBOT_JSON_MAX) return { ok: false, why: "קובץ הנתונים גדול מדי (עד 512 ק״ב)" };
+    try {
+      const d = await this.rpc("bb_team_robot_set", { p_ver: r.ver, p_data: data, p_path: r.path, p_size: r.size });
+      this.robotSave(Object.assign({ team: r.team, ver: r.ver, path: r.path, size: r.size, updated_at: new Date().toISOString() }, d && d.ver ? d : {}, { data }), null);
+      return { ok: true, robot: this.robotState() };
+    } catch (e) { return { ok: false, why: robotWhy(e) }; }
+  }
   async robotClear() {
     if (!this.sess) return { ok: false, why: "צריך להתחבר לחשבון קודם" };
     const t = this.team && this.team.team;
@@ -1008,4 +1038,4 @@ class Sync {
     } catch (e) { return { ok: false, why: robotWhy(e) }; }
   }
 }
-module.exports = { Sync, DEFAULT_CLOUD, heb, signupMeta, TEAM_FIELDS, robotCheck, glbOk };
+module.exports = { Sync, DEFAULT_CLOUD, heb, signupMeta, TEAM_FIELDS, robotCheck, glbOk, calCheck };
