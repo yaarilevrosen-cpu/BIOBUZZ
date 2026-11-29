@@ -16,6 +16,8 @@ ok(!robotCheck('{"format":"x"}',G).ok,'פורמט אחר נדחה');
 ok(!robotCheck(JSON.stringify(Object.assign({},D,{version:0})),G).ok,'בלי גרסה נדחה');
 ok(!robotCheck(J,Buffer.from('xx')).ok&&!robotCheck(J,null).ok,'בלי glb תקין נדחה');
 ok(!robotCheck('{'+' '.repeat(600*1024)+'}',G).ok,'ג׳ייסון גדול מדי נדחה');
+ok(!robotCheck(JSON.stringify(Object.assign({},D,{parts:[1,2]})),G).ok&&!robotCheck(JSON.stringify(Object.assign({},D,{parts:[null]})),G).ok&&
+  !robotCheck(JSON.stringify(Object.assign({},D,{parts:[[1]]})),G).ok&&!robotCheck(JSON.stringify(Object.assign({},D,{parts:"x"})),G).ok,'חלקים שאינם אובייקטים נדחים');
 
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'bb82-'));
 const s=new Sync(null,dir,{});
@@ -28,6 +30,8 @@ s.rpc=async(fn,a)=>{ calls.push(['rpc',fn,a]);
   if(fn==='bb_team_robot_clear'){ srv=null; return null; } };
 const store={}; s.robotUpload=async(p,b,m)=>{ calls.push(['up',m,p]); if(m==='DELETE') delete store[p]; else store[p]=b; return {}; };
 s.robotDownload=async p=>{ calls.push(['down',p]); return store[p]; };
+/* v86: רשימת הקבצים בתיקייה של הקבוצה באחסון */
+s.robotList=async()=>{ calls.push(['list']); return Object.keys(store).filter(k=>k.startsWith(T+'/')); };
 
 // העלאה — רק הבעלים
 s.team.team.owner=V;
@@ -36,7 +40,8 @@ s.team.team.owner=U;
 r=await s.robotPush('{"format":"x"}',G); ok(!r.ok&&!calls.length,'קובץ לא נכון לא עולה');
 r=await s.robotPush(J,G);
 ok(r.ok&&r.ver===3&&r.parts===D.parts.length,'הבעלים מעלה: גרסה 3, '+r.parts+' חלקים');
-ok(calls[0][0]==='up'&&calls[0][2]===T+'/robot-v3.glb'&&calls[1][1]==='bb_team_robot_set'&&calls[1][2].p_path===T+'/robot-v3.glb'&&calls[1][2].p_size===G.length,
+const cw=calls.filter(c=>!(c[0]==='rpc'&&c[1]==='bb_team_robot_get'));
+ok(cw[0][0]==='up'&&cw[0][2]===T+'/robot-v3.glb'&&cw[1][1]==='bb_team_robot_set'&&cw[1][2].p_path===T+'/robot-v3.glb'&&cw[1][2].p_size===G.length,
   'קודם המודל לנתיב של הקבוצה, ואז הנתונים עם אותו נתיב וגודל');
 ok(fs.existsSync(path.join(dir,'team-robot','robot.glb'))&&fs.readFileSync(path.join(dir,'team-robot','robot.glb')).equals(G),'נשמר במטמון במחשב');
 let st=s.status().robot; ok(st.has&&st.ver===3&&st.mine&&st.srv,'מצב: יש רובוט, גרסה 3, של הבעלים');
@@ -46,6 +51,32 @@ let g=s.robotGet(); ok(g.ok&&g.ver===3&&g.glb.equals(G)&&g.data.format==='apollo
 calls.length=0;
 r=await s.robotPush(JSON.stringify(Object.assign({},D,{version:4})),G);
 ok(r.ok&&calls.some(c=>c[0]==='up'&&c[1]==='DELETE'&&c[2]===T+'/robot-v3.glb'),'גרסה 4 עולה, והקובץ של גרסה 3 נמחק מהאחסון');
+
+// v83: הקובץ הישן נמחק לפי הנתיב שבשרת עכשיו, לא לפי המטמון (מטמון ישן או חסר)
+s.robot=Object.assign({},s.robot,{path:T+'/robot-v1.glb'});
+calls.length=0; r=await s.robotPush(JSON.stringify(Object.assign({},D,{version:4})),G);
+ok(r.ok&&!calls.some(c=>c[0]==='up'&&c[1]==='DELETE'),'אותה גרסה בשרת — לא מוחקים כלום, גם כשהמטמון מצביע על קובץ אחר');
+// v86: שגיאה בקריאת הנתיב שבשרת — לא נחשבת ״אין קובץ ישן״; אחרי העלאה מוצלחת כל מודל אחר בתיקייה נמחק
+{ const rp=s.rpc, cw0=console.warn, warns=[]; console.warn=(...a)=>warns.push(a.join(' '));
+  store[T+'/robot-v1.glb']=G; store[T+'/robot-v2.glb']=G;
+  let first=true; s.rpc=async(fn,a)=>{ if(fn==='bb_team_robot_get'&&first){ first=false; const e=new Error('network down'); e.status=0; throw e; } return rp(fn,a); };
+  try{ const p0=await s.robotSrvPath(); ok(p0===null&&warns.some(w=>/robotSrvPath/.test(w)),'robotSrvPath: שגיאה → null (לא ״אין קובץ״), ונרשמת ביומן');
+    first=true; calls.length=0; r=await s.robotPush(JSON.stringify(Object.assign({},D,{version:8})),G);
+    const dels=calls.filter(c=>c[0]==='up'&&c[1]==='DELETE').map(c=>c[2]).sort();
+    ok(r.ok&&dels.join()===[T+'/robot-v1.glb',T+'/robot-v2.glb',T+'/robot-v4.glb'].join()&&Object.keys(store).filter(k=>k.startsWith(T+'/')).join()===T+'/robot-v8.glb',
+      'אחרי העלאה: כל המודלים הישנים בתיקייה נמחקים, רק החדש נשאר ('+dels.map(x=>x.split('/')[1]).join(', ')+')');
+    /* רשימה שנכשלת — ההעלאה עדיין מצליחה */
+    const rl=s.robotList; s.robotList=async()=>{ throw new Error('list failed'); }; warns.length=0;
+    r=await s.robotPush(JSON.stringify(Object.assign({},D,{version:9})),G); s.robotList=rl;
+    ok(r.ok&&warns.some(w=>/robotList/.test(w)),'הרשימה נכשלת — ההעלאה מצליחה, והשגיאה ביומן');
+    /* חבר רגיל לא מוחק */
+    s.team.team.owner=V; calls.length=0; const n=await s.robotPrune(null); s.team.team.owner=U;
+    ok(n===0&&!calls.length,'ניקוי — רק הבעלים');
+  } finally { s.rpc=rp; console.warn=cw0; }
+  await s.robotPush(JSON.stringify(Object.assign({},D,{version:4})),G); ok(Object.keys(store).filter(k=>k.startsWith(T+'/')).join()===T+'/robot-v4.glb','(חזרה לגרסה 4)'); }
+// v83: גודל הנתונים נבדק בבתים לפני ההעלאה (עברית = שני בתים לתו)
+calls.length=0; r=await s.robotPush(JSON.stringify(Object.assign({},D,{version:4,notes:['א'.repeat(300*1024)]})),G);
+ok(!r.ok&&/גדול מדי/.test(r.why)&&!calls.some(c=>c[0]==='up'),'נתונים מעל 512 ק״ב בבתים — לא מעלים את המודל ('+(r.why||'')+')');
 
 // משיכה: אותה גרסה — בלי הורדה; גרסה חדשה בשרת — מורידים
 calls.length=0; r=await s.robotPull(); ok(r.ok&&r.same&&!calls.some(c=>c[0]==='down'),'אותה גרסה — לא מורידים שוב');
@@ -69,6 +100,12 @@ const tid=s.team.id; s.team.id='00000000-0000-0000-0000-00000000aa02'; ok(!s.rob
 const s2=new Sync(null,fs.mkdtempSync(path.join(os.tmpdir(),'bb82b-')),{}); s2.sess=s.sess; s2.team=JSON.parse(JSON.stringify(s.team));
 s2.rpc=async()=>{ const e=new Error('Could not find the function public.bb_team_robot_get'); e.status=404; throw e; };
 r=await s2.robotPull(); ok(r&&r.missing&&s2.status().robot.srv===false,'שרת בלי הקובץ: ״צריך להריץ את v82_team_robot.sql״');
+
+// v83: חשבון חסום — המטמון נמחק
+{ const rp=s.rpc; s.rpc=async fn=>{ const e=new Error('blocked'); e.status=400; throw e; };
+  ok(fs.existsSync(path.join(dir,'team-robot','robot.glb')),'(יש מטמון לפני החסימה)');
+  r=await s.robotPull(); ok(r&&!r.ok&&r.blocked&&!fs.existsSync(path.join(dir,'team-robot'))&&!s.robotGet().ok,'חשבון חסום: המטמון נמחק מהמחשב');
+  s.rpc=rp; srv=Object.assign({},srv,{ver:5,path:T+'/robot-v5.glb',updated_at:'z'}); await s.robotPull(); ok(s.robotGet().ok,'(חזר אחרי שהחסימה הוסרה)'); }
 
 // הרובוט נמחק בשרת — נמחק גם במחשב
 srv=null; r=await s.robotPull(); ok(r.ok&&!r.has&&!fs.existsSync(path.join(dir,'team-robot')),'נמחק בשרת — נמחק גם מהמחשב');

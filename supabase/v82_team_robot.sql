@@ -16,7 +16,8 @@
 --   1. bb_team_robot — שורה אחת לכל קבוצה: מספר הגרסה של 02, הנתונים (הג׳ייסון, עד 512 ק״ב), הנתיב של המודל, מי העלה ומתי.
 --      בלי הרשאה ישירה לאף תפקיד ציבורי — רק דרך הפונקציות.
 --   2. דלי פרטי team-robots באחסון (לא ציבורי, עד 12 מ״ב לקובץ, רק glb). הנתיב: <team_id>/robot-v<גרסה>.glb.
---      מדיניות על storage.objects: חבר קורא רק את התיקייה של הקבוצה שלו; רק הבעלים כותב, מחליף ומוחק בה.
+--      מדיניות על storage.objects: חבר קורא רק את התיקייה של הקבוצה שלו; רק הבעלים כותב, מחליף ומוחק בה,
+--      ורק כשהוא עדיין חבר בקבוצה. כתיבה רק בשם <team_id>/robot-v<גרסה>.glb.
 --   3. bb_team_robot_get() — חבר בקבוצה: { ver, data, path, size, updated_at, mine } או null.
 --      bb_team_robot_set(p_ver, p_data, p_path, p_size) — רק הבעלים.
 --      bb_team_robot_clear() — רק הבעלים (מוחק את השורה; את הקובץ מוחקת האפליקציה).
@@ -45,7 +46,8 @@ on conflict (id) do update set public = false, file_size_limit = 12582912, allow
 
 create or replace function public.bb_team_robot_owner(p_team uuid) returns boolean
 language sql stable security definer set search_path = public as $$
-  select exists (select 1 from public.bb_teams t where t.id = p_team and t.owner = auth.uid())
+  select coalesce(p_team = public.bb_my_team(), false)
+     and exists (select 1 from public.bb_teams t where t.id = p_team and t.owner = auth.uid())
      and not exists (select 1 from public.bb_blocked b where b.user_id = auth.uid())
 $$;
 create or replace function public.bb_team_robot_member(p_team uuid) returns boolean
@@ -65,17 +67,23 @@ begin
   return null;
 end $$;
 grant execute on function public.bb_team_robot_dir(text) to authenticated;
+-- כתיבה (העלאה והחלפה): רק בשם המדויק <team_id>/robot-v<גרסה>.glb — לא קבצים אחרים בתיקייה של הקבוצה
+create or replace function public.bb_team_robot_name_ok(p_name text) returns boolean
+language sql immutable as $$
+  select coalesce(p_name, '') ~ '^[0-9a-f-]{36}/robot-v[0-9]{1,6}\.glb$'
+$$;
+grant execute on function public.bb_team_robot_name_ok(text) to authenticated;
 
 drop policy if exists bb_team_robot_read on storage.objects;
 create policy bb_team_robot_read on storage.objects for select to authenticated
   using (bucket_id = 'team-robots' and public.bb_team_robot_member(public.bb_team_robot_dir(name)));
 drop policy if exists bb_team_robot_insert on storage.objects;
 create policy bb_team_robot_insert on storage.objects for insert to authenticated
-  with check (bucket_id = 'team-robots' and public.bb_team_robot_owner(public.bb_team_robot_dir(name)));
+  with check (bucket_id = 'team-robots' and public.bb_team_robot_name_ok(name) and public.bb_team_robot_owner(public.bb_team_robot_dir(name)));
 drop policy if exists bb_team_robot_update on storage.objects;
 create policy bb_team_robot_update on storage.objects for update to authenticated
   using (bucket_id = 'team-robots' and public.bb_team_robot_owner(public.bb_team_robot_dir(name)))
-  with check (bucket_id = 'team-robots' and public.bb_team_robot_owner(public.bb_team_robot_dir(name)));
+  with check (bucket_id = 'team-robots' and public.bb_team_robot_name_ok(name) and public.bb_team_robot_owner(public.bb_team_robot_dir(name)));
 drop policy if exists bb_team_robot_delete on storage.objects;
 create policy bb_team_robot_delete on storage.objects for delete to authenticated
   using (bucket_id = 'team-robots' and public.bb_team_robot_owner(public.bb_team_robot_dir(name)));
