@@ -80,6 +80,7 @@ contextBridge.exposeInMainWorld("bbApp", {
   teamRobot: () => ipcRenderer.invoke("bb:teamRobot"),
   teamRobotImport: () => ipcRenderer.invoke("bb:teamRobotImport"),
   teamRobotClear: () => ipcRenderer.invoke("bb:teamRobotClear"),
+  teamRobotCal: (cal) => ipcRenderer.invoke("bb:teamRobotCal", cal),
   syncNow: () => ipcRenderer.invoke("bb:syncNow"),
   acctName: n => ipcRenderer.invoke("bb:acctName", String(n || "")),
   /* v78: מצב סקאוטינג — רק למנהלים. scoutAdmin(true) בודק בשרת; בלי — מהמטמון (14 יום, לכל חשבון) */

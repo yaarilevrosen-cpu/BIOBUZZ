@@ -131,5 +131,28 @@ const en=await page.evaluate(()=>{ const S=__sim, N=S.NET, m0=N.mode; N.mode="ho
   const g=S.realGarHTML().replace(/<[^>]+>/g," "); N.mode=m0; S.REAL.rej=[]; S.REAL.err=""; return {lang:document.documentElement.lang,heb:g.match(/[\u0590-\u05FF][^<>]{0,30}/g)||[]}; });
 ok(en.lang==='en'&&!en.heb.length,'באנגלית — בלי עברית בחלונית הרובוט במוסך ('+en.heb.slice(0,3).join(" | ")+')');
 
+// v84: כפתור ״רמפת הפרח״ במיפוי השלט — הנהג מוריד ומרים; בלי לחיצה — אוטומטית
+const rp=await page.evaluate(async([d,g])=>{ const S=__sim, R=S.REAL; await S.realLoadTest(d,__b64(g)); S.bldSet(-1,"real"); S.clearBalls(); S.setPose(-30,-30,0); S.setIntake(false);
+  const A=S.PADACT.ramp, o={has:!!A&&A.kind==="bool", auto:R.rampCmd==null};
+  A.set(true); S.advance(1.2,1/120); o.down=S.realRampDown(); o.get=A.get();
+  A.set(false); S.advance(1.2,1/120); o.up=!S.realRampDown(); R.rampCmd=null; return o; },[D,G]);
+ok(rp.has&&rp.auto&&rp.down&&rp.get&&rp.up,'כפתור רמפת הפרח: למטה בלחיצה, למעלה בלחיצה שנייה, ואוטומטית בלי לחיצה ('+JSON.stringify(rp)+')');
+
+// v84: לוח הכיול — ערך בכיול גובר על הקובץ, תצוגה מקדימה בזיכרון, ושום ערך לא נכתב למחשב
+const cal=await page.evaluate(async([d,g])=>{ const S=__sim, R=S.REAL; await S.realLoadTest(d,__b64(g)); S.bldSet(-1,"real");
+  const o={f0:S.P.feedTime}; const ls0=JSON.stringify(Object.keys(localStorage).sort().map(k=>[k,localStorage.getItem(k)]));
+  S.calOpen(); const box=document.getElementById("calBox"); o.open=!!box&&!box.hidden&&/כיול הרובוט|calibration/i.test(box.textContent)&&box.querySelectorAll("[data-calk]").length>=10;
+  const inp=box.querySelector('[data-calk="feed_s"]'); inp.value="0.777"; inp.dispatchEvent(new Event("change",{bubbles:true}));
+  o.prev=S.P.feedTime; o.saveBtn=!!box.querySelector('[data-cal="save"]');
+  box.querySelector('[data-cal="undo"]').click(); o.undo=S.P.feedTime;
+  R.data=Object.assign({},R.data,{cal:{feed_s:0.555,ramp_time_s:0.9,bogus:5}}); const m=S.realCalMerge(R.data);
+  o.src=/measured/.test(m.sim_src.feed_s)&&!("bogus" in m.sim); const dd=S.realDerive(R.data); o.saved=dd.over.feedTime; o.rampT=dd.ramp&&dd.ramp.t;
+  const ls1=JSON.stringify(Object.keys(localStorage).sort().map(k=>[k,localStorage.getItem(k)])); o.ls=ls0===ls1&&!/0\.777|0\.555/.test(ls1);
+  box.querySelector('[data-cal="close"]').click(); return o; },[D,G]);
+ok(cal.open&&!cal.saveBtn,'לוח הכיול נפתח עם השדות (ובדפדפן אין כפתור שמירה — רק הבעלים באפליקציה)');
+ok(Math.abs(cal.prev-0.777)<1e-6&&Math.abs(cal.undo-cal.f0)<1e-6,'שינוי בלוח נראה מיד, ו״בטל שינויים״ מחזיר ('+cal.f0+' → '+cal.prev+' → '+cal.undo+')');
+ok(Math.abs(cal.saved-0.555)<1e-6&&Math.abs(cal.rampT-0.9)<1e-6&&cal.src,'כיול שמור גובר על הקובץ ונחשב נמדד; שדה לא מוכר נזרק');
+ok(cal.ls,'שום ערך של הכיול לא נכתב לאחסון המקומי');
+
 ok(!realErrs(errs).length,'אין שגיאות בדף ('+realErrs(errs).slice(0,3).join(' | ')+')');
 await browser.close(); done('v86_robust');

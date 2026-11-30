@@ -282,6 +282,8 @@ function reg() {
       json = fs.readFileSync(fj, "utf8"); glb = fs.readFileSync(fg); } catch (err) { return { ok: false, why: "לא הצלחתי לקרוא את הקבצים" }; }
     const r = await sync.robotPush(json, glb); send("bb:sync", { status: acctStatus(), result: { ok: true, robot: true } }); return r; });
   handle("bb:teamRobotClear", async () => { if (!sync) return { ok: false, why: "?" }; const r = await sync.robotClear(); send("bb:sync", { status: acctStatus(), result: { ok: true, robot: true } }); return r; });
+  /* v84: כיול של הקבוצה — רק הבעלים; sync.robotCal בודק את הערכים */
+  handle("bb:teamRobotCal", async (_e, cal) => { if (!sync) return { ok: false, why: "?" }; const r = await sync.robotCal(cal); send("bb:sync", { status: acctStatus(), result: { ok: true, robot: true } }); return r; });
   /* ── חשבון וסנכרון ── */
   /* ── סרטונים ── */
   const vdir = () => process.env.BIOBUZZ_VIDEOS || path.join(app.getPath("videos"), "BIOBUZZ");
